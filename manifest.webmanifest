@@ -1,0 +1,20 @@
+{
+  "name": "StableScan · Live Stablecoin Terminal",
+  "short_name": "StableScan",
+  "description": "A live, keyless terminal for the stablecoin market — supply, dominance, peg integrity, and mint/burn flows.",
+  "id": "/",
+  "start_url": "./index.html?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "background_color": "#0A0E13",
+  "theme_color": "#0A0E13",
+  "categories": ["finance", "utilities", "business"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
