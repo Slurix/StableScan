@@ -1,1034 +1,819 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5" />
-  <title>StableScan · Live Stablecoin Terminal</title>
-  <meta name="description" content="A live, keyless terminal for the stablecoin market — supply, dominance, peg integrity, and mint/burn flows. Powered by DeFiLlama + CoinGecko." />
-
-  <!-- PWA / iPhone home-screen app -->
-  <meta name="theme-color" content="#0A0E13" id="theme-color-meta" />
-  <meta name="color-scheme" content="dark light" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="StableScan" />
-  <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="icons/icon-180.png" />
-  <link rel="apple-touch-icon" sizes="167x167" href="icons/icon-167.png" />
-  <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png" />
-  <link rel="apple-touch-icon" sizes="120x120" href="icons/icon-120.png" />
-  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png" />
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StableScan · Live Stablecoin Dashboard</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <style>
-    /* ─────────────────────────────  TOKENS  ───────────────────────────── */
-    :root{
-      --bg:#0A0E13; --bg-2:#070A0E; --surface:#10171F; --surface-2:#0C121A;
-      --line:#1D2A38; --line-soft:rgba(29,42,56,.55);
-      --ink:#E7EFF6; --muted:#8AA2B6; --faint:#516A82;
-      --mint:#34E5B0; --mint-dim:rgba(52,229,176,.12);
-      --amber:#F5A623; --amber-dim:rgba(245,166,35,.12);
-      --blue:#4DA6FF; --blue-dim:rgba(77,166,255,.12);
-      --violet:#9B7BFF; --violet-dim:rgba(155,123,255,.12);
-      --cyan:#35D0E5;
-      --danger:#FF5470; --danger-dim:rgba(255,84,112,.12);
-      --shadow:0 1px 0 rgba(255,255,255,.02), 0 12px 32px -18px rgba(0,0,0,.8);
-      --r:14px; --r-sm:10px;
-      --grid:rgba(29,42,56,.7); --tick:#516A82;
-      --header-h:56px; --nav-h:calc(60px + env(safe-area-inset-bottom));
-      --mono:'JetBrains Mono',ui-monospace,monospace;
-      --sans:'Inter',system-ui,-apple-system,sans-serif;
+    :root {
+      --bg:#080c0f; --panel:#0d1318; --border:#1a2530;
+      --text-primary:#e8f4f8; --text-secondary:#6b8fa8; --text-dim:#3a5468;
+      --green:#00e5a0; --green-dim:rgba(0,229,160,.12);
+      --amber:#f5a623; --amber-dim:rgba(245,166,35,.12);
+      --blue:#4da6ff;  --blue-dim:rgba(77,166,255,.12);
+      --purple:#b06cff;--purple-dim:rgba(176,108,255,.12);
+      --red:#ff4d6a;   --cyan:#00d4ff;
     }
-    [data-theme="light"]{
-      --bg:#EEF1F5; --bg-2:#E3E8EE; --surface:#FFFFFF; --surface-2:#F6F8FB;
-      --line:#DCE3EA; --line-soft:rgba(220,227,234,.7);
-      --ink:#0D1620; --muted:#54677A; --faint:#8496A6;
-      --mint:#0DB488; --mint-dim:rgba(13,180,136,.10);
-      --amber:#C77F0E; --amber-dim:rgba(199,127,14,.10);
-      --blue:#2A7BD4; --blue-dim:rgba(42,123,212,.10);
-      --violet:#6D4FD6; --violet-dim:rgba(109,79,214,.10);
-      --cyan:#0FA5BC;
-      --danger:#E23A5A; --danger-dim:rgba(226,58,90,.10);
-      --shadow:0 1px 2px rgba(16,32,48,.06), 0 14px 34px -20px rgba(16,32,48,.22);
-      --grid:rgba(150,168,184,.28); --tick:#8496A6;
-    }
-
     *{margin:0;padding:0;box-sizing:border-box;}
-    html{-webkit-text-size-adjust:100%;}
-    body{
-      background:var(--bg); color:var(--ink);
-      font-family:var(--sans); font-size:13px; line-height:1.45;
-      min-height:100vh; overflow-x:hidden;
-      -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
-      background-image:radial-gradient(1200px 600px at 80% -10%, rgba(52,229,176,.05), transparent 60%);
-    }
-    [data-theme="light"] body{background-image:radial-gradient(1200px 600px at 80% -10%, rgba(13,180,136,.06), transparent 60%);}
-    a{color:inherit;}
-    ::selection{background:var(--mint);color:#04140E;}
-    :focus-visible{outline:2px solid var(--mint);outline-offset:2px;border-radius:6px;}
+    body{background:var(--bg);color:var(--text-primary);font-family:'IBM Plex Sans',sans-serif;font-size:13px;min-height:100vh;overflow-x:hidden;}
+    body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.03) 2px,rgba(0,0,0,.03) 4px);pointer-events:none;z-index:9999;}
 
-    .mono{font-family:var(--mono);font-variant-numeric:tabular-nums;}
-    .eyebrow{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);}
-    .pos{color:var(--mint);} .neg{color:var(--danger);}
+    /* LOADING */
+    #ov{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:200;transition:opacity .5s;}
+    #ov.hidden{opacity:0;pointer-events:none;}
+    .ll{font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:700;margin-bottom:24px;}
+    .ll span{color:var(--green);}
+    .lbt{width:260px;height:3px;background:var(--border);border-radius:2px;overflow:hidden;}
+    .lbf{height:100%;width:0%;background:var(--green);border-radius:2px;transition:width .4s;}
+    #lst{margin-top:12px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:.1em;}
 
-    /* top load progress */
-    #topbar{position:fixed;top:0;left:0;height:2px;width:0;background:var(--mint);z-index:300;transition:width .3s ease, opacity .4s;box-shadow:0 0 12px var(--mint);}
+    /* HEADER */
+    header{border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:52px;background:var(--panel);position:sticky;top:0;z-index:100;}
+    .hl{display:flex;align-items:center;gap:20px;}
+    .logo{display:flex;align-items:center;gap:10px;}
+    .li{width:28px;height:28px;background:var(--green);border-radius:6px;display:flex;align-items:center;justify-content:center;}
+    .li svg{width:16px;height:16px;}
+    .lt{font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;letter-spacing:.05em;}
+    .lt span{color:var(--green);}
+    .ht{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:.1em;text-transform:uppercase;border-left:1px solid var(--border);padding-left:20px;}
+    .hr{display:flex;align-items:center;gap:16px;}
+    .lb{display:flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--green);letter-spacing:.08em;}
+    .ld{width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s infinite;}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+    .ts{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-dim);}
 
-    /* ─────────────────────────────  HEADER  ───────────────────────────── */
-    header{
-      position:sticky;top:0;z-index:120;height:var(--header-h);
-      padding:0 clamp(14px,3vw,26px);
-      padding-top:env(safe-area-inset-top);
-      display:flex;align-items:center;justify-content:space-between;gap:12px;
-      background:color-mix(in srgb, var(--surface) 82%, transparent);
-      backdrop-filter:saturate(140%) blur(14px);-webkit-backdrop-filter:saturate(140%) blur(14px);
-      border-bottom:1px solid var(--line);
-      box-sizing:content-box;
-    }
-    .brand{display:flex;align-items:center;gap:10px;min-width:0;}
-    .mark{width:30px;height:30px;border-radius:9px;flex-shrink:0;background:linear-gradient(160deg,var(--mint),color-mix(in srgb,var(--mint) 55%, #0b1a14));display:grid;place-items:center;box-shadow:0 6px 16px -8px var(--mint);}
-    .mark svg{width:20px;height:20px;}
-    .brand-name{font-family:var(--mono);font-weight:700;font-size:15px;letter-spacing:.02em;white-space:nowrap;}
-    .brand-name b{color:var(--mint);font-weight:800;}
-    .brand-sub{display:none;}
-    @media(min-width:1080px){.brand-sub{display:block;border-left:1px solid var(--line);margin-left:6px;padding-left:14px;}}
+    /* ERROR */
+    #err{display:none;background:rgba(255,77,106,.1);border:1px solid rgba(255,77,106,.3);border-radius:6px;padding:10px 16px;margin-bottom:16px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--red);}
 
-    .head-right{display:flex;align-items:center;gap:10px;}
-    .peg-chip{display:flex;align-items:center;gap:7px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);font-family:var(--mono);font-size:10px;letter-spacing:.06em;white-space:nowrap;}
-    .peg-chip .dot{width:7px;height:7px;border-radius:50%;background:var(--faint);box-shadow:0 0 0 3px transparent;}
-    .peg-chip.ok{color:var(--mint);border-color:color-mix(in srgb,var(--mint) 40%,var(--line));}
-    .peg-chip.ok .dot{background:var(--mint);animation:pulse 2.4s infinite;box-shadow:0 0 0 3px var(--mint-dim);}
-    .peg-chip.watch{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 40%,var(--line));}
-    .peg-chip.watch .dot{background:var(--amber);animation:pulse 1.4s infinite;box-shadow:0 0 0 3px var(--amber-dim);}
-    .peg-chip.bad{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,var(--line));}
-    .peg-chip.bad .dot{background:var(--danger);animation:pulse .8s infinite;box-shadow:0 0 0 3px var(--danger-dim);}
-    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+    /* DATA BAR */
+    .dsb{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;background:rgba(0,229,160,.04);border-bottom:1px solid rgba(0,229,160,.1);font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text-dim);letter-spacing:.07em;}
+    .dsb b{color:var(--green);font-weight:500;}
+    .rbtn{background:none;border:1px solid var(--border);border-radius:4px;padding:3px 10px;font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text-secondary);cursor:pointer;letter-spacing:.07em;transition:border-color .2s,color .2s;}
+    .rbtn:hover{border-color:var(--green);color:var(--green);}
 
-    .clock{font-family:var(--mono);font-size:10px;color:var(--faint);white-space:nowrap;letter-spacing:.02em;}
-    @media(max-width:720px){.clock{display:none;}}
+    /* LAYOUT */
+    .wrap{max-width:1400px;margin:0 auto;padding:20px 24px 40px;}
+    .grid-main{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px;}
+    .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px;}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
 
-    .icon-btn{position:relative;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:.18s;flex-shrink:0;}
-    .icon-btn:hover{color:var(--ink);border-color:var(--mint);}
-    .icon-btn svg{width:17px;height:17px;}
-    /* refresh countdown ring */
-    .ring{position:absolute;inset:-1px;transform:rotate(-90deg);pointer-events:none;}
-    .ring circle{fill:none;stroke-width:2;}
-    .ring .trk{stroke:transparent;}
-    .ring .prog{stroke:var(--mint);stroke-linecap:round;transition:stroke-dashoffset 1s linear;}
-    .icon-btn.spin svg.rfr{animation:spin .8s linear infinite;}
-    @keyframes spin{to{transform:rotate(360deg);}}
+    /* HERO */
+    .hero{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin:16px 0;}
+    .hc{background:var(--panel);padding:16px 20px;position:relative;}
+    .hc::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;}
+    .hc.g::after{background:var(--green);} .hc.a::after{background:var(--amber);}
+    .hc.b::after{background:var(--blue);}  .hc.p::after{background:var(--purple);}
+    .hc.c::after{background:var(--cyan);}
+    .hlbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px;}
+    .hval{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:700;line-height:1;margin-bottom:4px;}
+    .hc.g .hval{color:var(--green);} .hc.a .hval{color:var(--amber);}
+    .hc.b .hval{color:var(--blue);}  .hc.p .hval{color:var(--purple);}
+    .hc.c .hval{color:var(--cyan);}
+    .hsub{font-size:10px;color:var(--text-secondary);}
 
-    #install-btn{display:none;align-items:center;gap:6px;padding:0 12px;height:36px;border-radius:10px;border:1px solid color-mix(in srgb,var(--mint) 40%,var(--line));background:var(--mint-dim);color:var(--mint);font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;cursor:pointer;white-space:nowrap;}
-    #install-btn svg{width:14px;height:14px;}
+    /* PANELS */
+    .panel{background:var(--panel);border:1px solid var(--border);border-radius:8px;overflow:hidden;animation:fiu .4s ease both;}
+    @keyframes fiu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .ph{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+    .pt{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-secondary);}
+    .pb{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text-dim);letter-spacing:.08em;}
+    .pbd{padding:16px;}
 
-    /* ─────────────────────────────  LAYOUT  ───────────────────────────── */
-    .wrap{max-width:1440px;margin:0 auto;padding:clamp(14px,2.4vw,22px) clamp(14px,3vw,26px);padding-bottom:calc(40px + var(--nav-h));}
-    @media(min-width:960px){.wrap{padding-bottom:48px;}}
-    section{scroll-margin-top:calc(var(--header-h) + 14px);}
-    .section-label{display:flex;align-items:center;gap:10px;margin:26px 2px 12px;}
-    .section-label:first-of-type{margin-top:6px;}
-    .section-label h2{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);}
-    .section-label .rule{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent);}
-    .section-label .n{font-family:var(--mono);font-size:10px;color:var(--faint);}
+    /* TABLE */
+    .ct{width:100%;border-collapse:collapse;}
+    .ct thead tr{border-bottom:1px solid var(--border);}
+    .ct th{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);padding:8px 12px;text-align:left;font-weight:400;}
+    .ct th:not(:first-child){text-align:right;}
+    .ct td{padding:9px 12px;vertical-align:middle;}
+    .ct td:not(:first-child){text-align:right;font-family:'IBM Plex Mono',monospace;}
+    .ct tbody tr{border-bottom:1px solid rgba(26,37,48,.6);transition:background .15s;}
+    .ct tbody tr:hover{background:rgba(255,255,255,.02);}
+    .ct tbody tr:last-child{border-bottom:none;}
+    .ci{display:flex;align-items:center;gap:10px;}
+    .cd{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+    .ck{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;}
+    .cn{font-size:10px;color:var(--text-dim);margin-top:1px;}
+    .mbw{display:flex;align-items:center;gap:8px;}
+    .mbt{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden;min-width:60px;}
+    .mbf{height:100%;border-radius:2px;}
+    .mv{font-size:12px;font-weight:600;color:var(--text-primary);min-width:60px;text-align:right;}
+    .pt-fiat{display:inline-flex;font-family:'IBM Plex Mono',monospace;font-size:9px;padding:2px 6px;border-radius:3px;border:1px solid;color:var(--green);border-color:rgba(0,229,160,.3);background:var(--green-dim);}
+    .pt-crypto{display:inline-flex;font-family:'IBM Plex Mono',monospace;font-size:9px;padding:2px 6px;border-radius:3px;border:1px solid;color:var(--purple);border-color:rgba(176,108,255,.3);background:var(--purple-dim);}
+    .pt-algo{display:inline-flex;font-family:'IBM Plex Mono',monospace;font-size:9px;padding:2px 6px;border-radius:3px;border:1px solid;color:var(--amber);border-color:rgba(245,166,35,.3);background:var(--amber-dim);}
+    .pos{color:var(--green);} .neg{color:var(--red);}
 
-    .grid-main{display:grid;grid-template-columns:1.9fr 1fr;gap:14px;}
-    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
-    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
-    .stack{display:grid;gap:14px;}
-    @media(max-width:960px){.grid-main,.grid-3,.grid-2{grid-template-columns:1fr;}}
-
-    /* status / source bar */
-    .srcbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-      padding:9px 14px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface-2);
-      font-family:var(--mono);font-size:9.5px;color:var(--faint);letter-spacing:.04em;margin-bottom:16px;}
-    .srcbar b{color:var(--muted);font-weight:500;}
-    .srcbar .live{color:var(--mint);}
-    #err{display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-      background:var(--danger-dim);border:1px solid color-mix(in srgb,var(--danger) 40%,var(--line));border-radius:var(--r-sm);
-      padding:12px 14px;margin-bottom:16px;font-family:var(--mono);font-size:11px;color:var(--danger);}
-    #err button{background:var(--danger);color:#fff;border:none;border-radius:7px;padding:6px 14px;font-family:var(--mono);font-size:11px;cursor:pointer;font-weight:600;}
-
-    /* ─────────────────────────────  HERO  ───────────────────────────── */
-    .hero{display:grid;grid-template-columns:1.15fr 1.85fr;gap:14px;margin-bottom:8px;}
-    @media(max-width:960px){.hero{grid-template-columns:1fr;}}
-
-    .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;}
-    .card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);}
-    .card-h .t{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
-    .card-h .s{font-family:var(--mono);font-size:9px;color:var(--faint);letter-spacing:.06em;}
-    .card-b{padding:16px;}
-
-    .hero-total{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:20px;}
-    .hero-total .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);}
-    .hero-total .big{font-family:var(--mono);font-weight:800;font-size:clamp(30px,4.6vw,46px);line-height:1;letter-spacing:-.01em;margin:8px 0 6px;background:linear-gradient(120deg,var(--ink),var(--mint));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
-    .hero-total .meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;color:var(--muted);}
-    .hero-total .delta{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-weight:600;}
-    .hero-total .delta.pos{background:var(--mint-dim);} .hero-total .delta.neg{background:var(--danger-dim);}
-    .hero-mini{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line);}
-    .hmc .k{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;color:var(--faint);letter-spacing:.06em;}
-    .hmc .k i{width:8px;height:8px;border-radius:2px;display:inline-block;}
-    .hmc .v{font-family:var(--mono);font-weight:700;font-size:16px;margin-top:3px;}
-    .hmc .d{font-family:var(--mono);font-size:10px;margin-top:1px;}
-
-    /* PEG INSTRUMENT — signature */
-    .peg-inst{padding:18px 20px 20px;}
-    .pi-scale{position:relative;height:118px;margin:8px 4px 0;}
-    .pi-track{position:absolute;left:0;right:0;top:64px;height:10px;border-radius:6px;overflow:hidden;background:var(--surface-2);border:1px solid var(--line);}
-    .pi-band{position:absolute;top:0;bottom:0;}
-    .pi-center{position:absolute;top:44px;bottom:20px;width:2px;left:50%;transform:translateX(-50%);background:var(--ink);border-radius:2px;}
-    .pi-center::after{content:'$1.0000';position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--muted);white-space:nowrap;}
-    .pi-grad{position:absolute;font-family:var(--mono);font-size:8.5px;color:var(--faint);top:80px;transform:translateX(-50%);white-space:nowrap;}
-    .pi-grad::before{content:'';position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:1px;height:6px;background:var(--line);}
-    .pi-cluster{position:absolute;top:30px;transform:translate(-50%,0);display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--mint-dim);border:1px solid color-mix(in srgb,var(--mint) 35%,var(--line));font-family:var(--mono);font-size:10px;color:var(--mint);white-space:nowrap;}
-    .pi-marker{position:absolute;top:36px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;transition:left .6s cubic-bezier(.2,.7,.3,1);}
-    .pi-marker .lab{font-family:var(--mono);font-size:9.5px;font-weight:700;white-space:nowrap;}
-    .pi-marker .stem{width:2px;height:22px;border-radius:2px;}
-    .pi-marker.up{top:2px;} .pi-marker.up .stem{order:-1;}
-    .pi-legend{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-family:var(--mono);font-size:9.5px;color:var(--faint);flex-wrap:wrap;}
-    .pi-legend .k{display:flex;align-items:center;gap:6px;}
-    .pi-legend .k i{width:16px;height:8px;border-radius:3px;display:inline-block;}
-
-    /* ─────────────────────────────  MARKETS  ───────────────────────────── */
-    .mkt-tools{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);}
-    .search{position:relative;flex:1;max-width:260px;}
-    .search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--faint);}
-    .search input{width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:7px 10px 7px 30px;color:var(--ink);font-family:var(--mono);font-size:11px;}
-    .search input::placeholder{color:var(--faint);}
-    .search input:focus{outline:none;border-color:var(--mint);}
-    .mkt-count{margin-left:auto;font-family:var(--mono);font-size:9.5px;color:var(--faint);letter-spacing:.06em;}
-
-    /* desktop table */
-    .tbl-scroll{overflow-x:auto;}
-    table.mkt{width:100%;border-collapse:collapse;min-width:760px;}
-    table.mkt th{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding:10px 12px;text-align:right;font-weight:500;white-space:nowrap;cursor:pointer;user-select:none;}
-    table.mkt th:first-child,table.mkt th:nth-child(2){text-align:left;}
-    table.mkt th.sortable:hover{color:var(--ink);}
-    table.mkt th .arw{opacity:0;margin-left:3px;}
-    table.mkt th.active .arw{opacity:1;color:var(--mint);}
-    table.mkt thead tr{border-bottom:1px solid var(--line);}
-    table.mkt td{padding:11px 12px;text-align:right;font-family:var(--mono);font-size:12px;white-space:nowrap;}
-    table.mkt td:first-child,table.mkt td:nth-child(2){text-align:left;}
-    table.mkt tbody tr{border-bottom:1px solid var(--line-soft);cursor:pointer;transition:background .14s;}
-    table.mkt tbody tr:hover{background:color-mix(in srgb,var(--ink) 4%,transparent);}
-    table.mkt tbody tr:last-child{border-bottom:none;}
-    .asset{display:flex;align-items:center;gap:10px;}
-    .asset .cd{width:10px;height:10px;border-radius:50%;flex-shrink:0;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 12%,transparent);}
-    .asset .sym{font-weight:700;font-size:12.5px;}
-    .asset .nm{font-family:var(--sans);font-size:10px;color:var(--faint);margin-top:1px;}
-    .idx{color:var(--faint);font-size:10px;}
-    .mcbar{display:inline-flex;align-items:center;gap:8px;}
-    .mcbar .track{width:52px;height:4px;border-radius:2px;background:var(--line);overflow:hidden;}
-    .mcbar .fill{height:100%;border-radius:2px;}
-    .peg-val{font-size:11px;}
-    .peg-val .dev{font-size:9px;color:var(--faint);margin-left:4px;}
-    .chip{display:inline-flex;font-family:var(--mono);font-size:9px;padding:2px 7px;border-radius:5px;border:1px solid;letter-spacing:.04em;}
-    .chip.fiat{color:var(--mint);border-color:color-mix(in srgb,var(--mint) 35%,transparent);background:var(--mint-dim);}
-    .chip.crypto{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-dim);}
-    .chip.algo{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 35%,transparent);background:var(--amber-dim);}
-
-    /* mobile coin cards */
-    .mkt-cards{display:none;padding:10px;gap:10px;flex-direction:column;}
-    .coin-card{border:1px solid var(--line);border-radius:12px;background:var(--surface-2);padding:12px 14px;cursor:pointer;transition:.14s;-webkit-tap-highlight-color:transparent;}
-    .coin-card:active{transform:scale(.99);border-color:var(--mint);}
-    .cc-top{display:flex;align-items:center;gap:10px;}
-    .cc-top .idx{font-family:var(--mono);font-size:11px;width:20px;}
-    .cc-top .sym{font-family:var(--mono);font-weight:700;font-size:14px;}
-    .cc-top .nm{font-size:10px;color:var(--faint);}
-    .cc-top .mc{margin-left:auto;text-align:right;}
-    .cc-top .mc .v{font-family:var(--mono);font-weight:700;font-size:14px;}
-    .cc-top .mc .dom{font-family:var(--mono);font-size:9.5px;color:var(--faint);}
-    .cc-bar{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin:10px 0 9px;}
-    .cc-bar .fill{height:100%;border-radius:2px;}
-    .cc-stats{display:flex;align-items:center;justify-content:space-between;gap:6px;}
-    .cc-stat{text-align:center;flex:1;}
-    .cc-stat .k{font-family:var(--mono);font-size:8px;letter-spacing:.08em;color:var(--faint);text-transform:uppercase;}
-    .cc-stat .v{font-family:var(--mono);font-size:11px;font-weight:600;margin-top:2px;}
-    .cc-stat.peg .v{color:var(--muted);}
-
-    @media(max-width:720px){
-      .tbl-scroll{display:none;}
-      .mkt-cards{display:flex;}
-    }
-
-    /* donut / share */
-    .donut-wrap{display:flex;align-items:center;gap:18px;}
-    .donut-c{position:relative;flex-shrink:0;width:132px;height:132px;}
-    .donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;}
-    .donut-center .v{font-family:var(--mono);font-weight:800;font-size:16px;}
-    .donut-center .l{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-top:2px;}
-    .donut-legend{flex:1;display:flex;flex-direction:column;gap:7px;min-width:0;}
+    /* DONUT */
+    .grid-main .panel:last-child .pbd{display:flex;flex-direction:column;justify-content:space-between;gap:16px;}
+    .dw{display:flex;align-items:center;gap:20px;}
+    .da{position:relative;flex-shrink:0;}
+    .dc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;}
+    .dt{font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:700;line-height:1;}
+    .dl{font-size:9px;color:var(--text-dim);letter-spacing:.1em;text-transform:uppercase;margin-top:3px;}
+    .dleg{flex:1;display:flex;flex-direction:column;gap:6px;}
     .dli{display:flex;align-items:center;gap:8px;}
-    .dli i{width:9px;height:9px;border-radius:3px;flex-shrink:0;}
-    .dli .n{font-family:var(--mono);font-size:11px;color:var(--muted);flex:1;}
-    .dli .p{font-family:var(--mono);font-size:11px;font-weight:600;}
-    .split{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);}
-    .split .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:9px;}
-    .split .bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;display:flex;}
-    .split .legend{display:flex;justify-content:space-between;margin-top:7px;font-family:var(--mono);font-size:10px;}
+    .ds{width:8px;height:8px;border-radius:2px;flex-shrink:0;}
+    .dn{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-secondary);flex:1;}
+    .dp{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;}
 
-    /* chart wrappers */
-    .cw{position:relative;width:100%;}
-    .cw.h280{height:280px;} .cw.h200{height:200px;} .cw.h170{height:170px;}
-    @media(max-width:720px){.cw.h280{height:230px;}}
-    .chart-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px;}
-    .chart-legend span{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9.5px;}
-    .chart-legend i{width:18px;height:2.5px;border-radius:2px;display:inline-block;}
+    /* CHART WRAPPERS */
+    .cw160{height:160px;position:relative;}
+    .cw200{height:200px;position:relative;}
+    .cw260{height:260px;position:relative;}
 
-    /* supply flow rows */
-    .flow-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line-soft);}
-    .flow-row:last-child{border-bottom:none;}
-    .flow-row .sym{font-family:var(--mono);font-size:11px;font-weight:700;width:46px;flex-shrink:0;}
-    .flow-row .track{flex:1;height:7px;background:var(--line);border-radius:4px;overflow:hidden;min-width:50px;}
-    .flow-row .fill{height:100%;border-radius:4px;}
-    .flow-row .val{font-family:var(--mono);font-size:11px;width:74px;text-align:right;flex-shrink:0;}
+    /* SUPPLY CHANGE BARS */
+    .scr{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);}
+    .scr:last-child{border-bottom:none;}
+    .sctk{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;width:44px;flex-shrink:0;}
+    .scbt{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden;}
+    .scbf{height:100%;border-radius:4px;}
+    .scv{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-secondary);width:68px;text-align:right;flex-shrink:0;}
 
-    .mb-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line-soft);}
-    .mb-row:last-child{border-bottom:none;}
-    .mb-l{display:flex;align-items:center;gap:9px;}
-    .mb-l i{width:8px;height:8px;border-radius:50%;}
-    .mb-l .sym{font-family:var(--mono);font-size:11.5px;font-weight:700;}
-    .mb-r{text-align:right;}
-    .mb-r .abs{font-family:var(--mono);font-size:11.5px;font-weight:700;}
-    .mb-r .pct{font-family:var(--mono);font-size:9px;margin-top:1px;letter-spacing:.04em;}
+    /* MINT/BURN ROWS */
+    .mbrow{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);}
+    .mbrow:last-child{border-bottom:none;}
+    .mb-left{display:flex;align-items:center;gap:8px;}
+    .mb-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+    .mb-tk{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;}
+    .mb-right{text-align:right;}
+    .mb-abs{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;}
+    .mb-pct{font-family:'IBM Plex Mono',monospace;font-size:9px;margin-top:1px;}
 
-    /* metric cards */
-    .metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
-    .metric{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;}
-    .metric .k{font-family:var(--mono);font-size:8.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin-bottom:6px;line-height:1.3;}
-    .metric .v{font-family:var(--mono);font-size:15px;font-weight:700;line-height:1;}
-    .metric .s{font-family:var(--mono);font-size:9px;color:var(--muted);margin-top:4px;}
+    /* METRIC CARDS */
+    .mg{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+    .mc{background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:6px;padding:10px;}
+    .mcl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-bottom:5px;}
+    .mcv{font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:700;color:var(--green);margin-bottom:2px;}
+    .mcs{font-size:9px;color:var(--text-secondary);}
 
-    .equal .card{display:flex;flex-direction:column;}
-    .equal .card .card-b{flex:1;display:flex;flex-direction:column;justify-content:center;}
+    /* BOTTOM ROW PANELS — equal height, no clipping */
+    .grid-3 .panel{display:flex;flex-direction:column;}
+    .grid-3 .panel .pbd{flex:1;display:flex;flex-direction:column;justify-content:center;}
 
-    footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 4px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:9.5px;color:var(--faint);letter-spacing:.03em;}
-    footer b{color:var(--muted);font-weight:500;}
+    footer{border-top:1px solid var(--border);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;font-size:10px;color:var(--text-dim);margin-top:20px;}
 
-    /* ─────────────────────────  MOBILE BOTTOM NAV  ───────────────────── */
-    nav.tabbar{
-      position:fixed;left:0;right:0;bottom:0;z-index:130;height:var(--nav-h);
-      padding-bottom:env(safe-area-inset-bottom);
-      display:none;grid-template-columns:repeat(4,1fr);
-      background:color-mix(in srgb, var(--surface) 88%, transparent);
-      backdrop-filter:saturate(150%) blur(16px);-webkit-backdrop-filter:saturate(150%) blur(16px);
-      border-top:1px solid var(--line);
-    }
-    nav.tabbar button{background:none;border:none;color:var(--faint);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;font-family:var(--mono);font-size:9px;letter-spacing:.06em;transition:color .16s;-webkit-tap-highlight-color:transparent;}
-    nav.tabbar button svg{width:20px;height:20px;}
-    nav.tabbar button.active{color:var(--mint);}
-    @media(max-width:960px){nav.tabbar{display:grid;}}
-
-    /* ─────────────────────────────  DETAIL SHEET  ─────────────────────── */
-    #scrim{position:fixed;inset:0;background:rgba(4,7,10,.6);backdrop-filter:blur(3px);z-index:200;opacity:0;pointer-events:none;transition:opacity .28s;}
-    #scrim.on{opacity:1;pointer-events:auto;}
-    #sheet{position:fixed;z-index:201;background:var(--surface);border:1px solid var(--line);box-shadow:0 -10px 50px -12px rgba(0,0,0,.7);
-      left:0;right:0;bottom:0;border-radius:20px 20px 0 0;padding:8px 18px calc(24px + env(safe-area-inset-bottom));
-      transform:translateY(102%);transition:transform .32s cubic-bezier(.2,.8,.2,1);max-height:88vh;overflow-y:auto;}
-    #sheet.on{transform:translateY(0);}
-    @media(min-width:720px){
-      #sheet{left:50%;right:auto;bottom:auto;top:50%;width:min(460px,92vw);border-radius:18px;transform:translate(-50%,-46%) scale(.96);opacity:0;transition:transform .28s, opacity .28s;padding:8px 22px 24px;}
-      #sheet.on{transform:translate(-50%,-50%) scale(1);opacity:1;}
-    }
-    .grab{width:38px;height:4px;border-radius:3px;background:var(--line);margin:8px auto 14px;}
-    @media(min-width:720px){.grab{display:none;}}
-    .sh-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
-    .sh-head .cd{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 14%,transparent);}
-    .sh-head .sym{font-family:var(--mono);font-weight:800;font-size:20px;}
-    .sh-head .nm{font-size:12px;color:var(--muted);}
-    .sh-head .close{margin-left:auto;width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);cursor:pointer;font-size:16px;}
-    .sh-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
-    .sh-cell{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;}
-    .sh-cell .k{font-family:var(--mono);font-size:8.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin-bottom:5px;}
-    .sh-cell .v{font-family:var(--mono);font-size:15px;font-weight:700;}
-    .sh-cell .v small{font-size:10px;font-weight:500;color:var(--muted);}
-    .sh-spark{margin-bottom:16px;}
-    .sh-spark .k{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:8px;display:flex;justify-content:space-between;}
-    .sh-spark svg{width:100%;height:64px;display:block;}
-    .sh-chains .k{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:9px;}
-    .sh-chains .list{display:flex;flex-wrap:wrap;gap:6px;}
-    .sh-chains .cn{font-family:var(--mono);font-size:9.5px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:3px 8px;background:var(--surface-2);}
-
-    /* skeleton shimmer */
-    .sk{position:relative;overflow:hidden;background:var(--surface-2);border-radius:6px;color:transparent!important;}
-    .sk::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ink) 7%,transparent),transparent);transform:translateX(-100%);animation:sh 1.3s infinite;}
-    @keyframes sh{to{transform:translateX(100%);}}
-
-    @media(prefers-reduced-motion:reduce){
-      *{animation-duration:.001ms!important;transition-duration:.001ms!important;}
+    @media(max-width:900px){
+      .grid-3,.grid-main,.grid-2{grid-template-columns:1fr;}
+      .hero{grid-template-columns:repeat(2,1fr);}
+      .dw{flex-direction:column;}
     }
   </style>
 </head>
 <body>
-  <div id="topbar"></div>
 
-  <header>
-    <div class="brand">
-      <div class="mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none">
-          <circle cx="12" cy="12" r="8.5" stroke="#04140E" stroke-width="1.8"/>
-          <path d="M12 5.5v13" stroke="#04140E" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M8.4 9.5v5M15.6 9.5v5" stroke="#04140E" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>
-          <circle cx="12" cy="12" r="1.7" fill="#34E5B0" stroke="#04140E" stroke-width="1.1"/>
+<div id="ov">
+  <div class="ll">STABLE<span>SCAN</span></div>
+  <div class="lbt"><div class="lbf" id="lbf"></div></div>
+  <div id="lst">Connecting to DeFiLlama…</div>
+</div>
+
+<header>
+  <div class="hl">
+    <div class="logo">
+      <div class="li">
+        <svg viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="6" stroke="#080c0f" stroke-width="2"/>
+          <path d="M5 8h6M8 5v6" stroke="#080c0f" stroke-width="1.5" stroke-linecap="round"/>
         </svg>
       </div>
-      <div style="min-width:0">
-        <div class="brand-name">STABLE<b>SCAN</b></div>
-      </div>
-      <span class="brand-sub eyebrow">Live stablecoin terminal · keyless</span>
+      <span class="lt">STABLE<span>SCAN</span></span>
     </div>
+    <span class="ht">100% Live · No API Key · DeFiLlama + CoinGecko</span>
+  </div>
+  <div class="hr">
+    <div class="lb"><div class="ld"></div>LIVE</div>
+    <span class="ts" id="ts"></span>
+  </div>
+</header>
 
-    <div class="head-right">
-      <div class="peg-chip" id="peg-chip" title="Aggregate peg integrity"><span class="dot"></span><span id="peg-chip-txt">SCANNING</span></div>
-      <span class="clock mono" id="clock"></span>
-      <button id="install-btn" title="Install StableScan">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>
-        <span>Install</span>
-      </button>
-      <button class="icon-btn" id="refresh-btn" title="Refresh data" aria-label="Refresh data">
-        <svg class="ring" viewBox="0 0 36 36"><circle class="trk" cx="18" cy="18" r="16"/><circle class="prog" id="ring-prog" cx="18" cy="18" r="16" stroke-dasharray="100.5" stroke-dashoffset="0"/></svg>
-        <svg class="rfr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
-      </button>
-      <button class="icon-btn" id="theme-btn" title="Toggle theme" aria-label="Toggle light/dark theme">
-        <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-      </button>
-    </div>
-  </header>
+<div class="wrap">
+  <div id="err">⚠ Could not load data. Check your connection and refresh.</div>
 
-  <div class="wrap">
-    <div id="err">
-      <span id="err-txt">Couldn't reach the data feeds.</span>
-      <button onclick="loadData({heavy:true})">Try again</button>
-    </div>
-
-    <div class="srcbar">
-      <span>Feeds: <b>DeFiLlama</b> supply &amp; history · <b>CoinGecko</b> peg price — <span class="live">no API key</span></span>
-      <span id="updated">Connecting…</span>
-    </div>
-
-    <!-- OVERVIEW -->
-    <section id="overview">
-      <div class="hero">
-        <div class="card hero-total">
-          <span class="lbl">Total stablecoin market cap</span>
-          <span class="big mono" id="h-mc">$—</span>
-          <div class="meta">
-            <span class="delta pos" id="h-mc-delta">—</span>
-            <span id="h-mc-sub">across — assets · 24h</span>
-          </div>
-          <div class="hero-mini">
-            <div class="hmc">
-              <div class="k"><i style="background:var(--amber)"></i>USDT</div>
-              <div class="v" id="h-usdt">$—</div>
-              <div class="d" id="h-usdt-d">—</div>
-            </div>
-            <div class="hmc">
-              <div class="k"><i style="background:var(--blue)"></i>USDC</div>
-              <div class="v" id="h-usdc">$—</div>
-              <div class="d" id="h-usdc-d">—</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-h">
-            <span class="t">Peg Integrity</span>
-            <span class="s">Deviation from $1.0000 · basis points</span>
-          </div>
-          <div class="peg-inst">
-            <div class="pi-scale" id="pi-scale"><!-- rendered --></div>
-            <div class="pi-legend">
-              <span class="k"><i style="background:var(--mint-dim);border:1px solid var(--mint)"></i>Safe ±25 bp</span>
-              <span class="k"><i style="background:var(--amber-dim);border:1px solid var(--amber)"></i>Watch ±25–50 bp</span>
-              <span class="k"><i style="background:var(--danger-dim);border:1px solid var(--danger)"></i>Stress &gt;50 bp</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- MARKETS -->
-    <section id="markets">
-      <div class="section-label"><h2>Markets</h2><span class="rule"></span><span class="n" id="mkt-n">—</span></div>
-      <div class="grid-main">
-        <div class="card">
-          <div class="mkt-tools">
-            <div class="search">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-              <input id="mkt-search" type="search" placeholder="Filter assets…" autocomplete="off" spellcheck="false" />
-            </div>
-            <span class="mkt-count" id="mkt-count"></span>
-          </div>
-          <div class="tbl-scroll">
-            <table class="mkt">
-              <thead><tr id="mkt-head"></tr></thead>
-              <tbody id="mkt-body"></tbody>
-            </table>
-          </div>
-          <div class="mkt-cards" id="mkt-cards"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-h"><span class="t">Market Share</span><span class="s">% of tracked supply</span></div>
-          <div class="card-b">
-            <div class="donut-wrap">
-              <div class="donut-c"><canvas id="donut"></canvas><div class="donut-center"><span class="v mono" id="donut-total">—</span><span class="l">total</span></div></div>
-              <div class="donut-legend" id="donut-legend"></div>
-            </div>
-            <div class="split">
-              <div class="lbl">Fiat-backed vs crypto-backed</div>
-              <div class="bar" id="split-bar"></div>
-              <div class="legend"><span style="color:var(--blue)" id="split-f">■ —</span><span style="color:var(--violet)" id="split-c">■ —</span></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CHARTS -->
-    <section id="charts">
-      <div class="section-label"><h2>Charts</h2><span class="rule"></span><span class="n">history &amp; peg</span></div>
-      <div class="stack">
-        <div class="card">
-          <div class="card-h"><span class="t">Historical Market Cap</span><span class="s">all-time · DeFiLlama</span></div>
-          <div class="card-b">
-            <div class="cw h280"><canvas id="hist"></canvas></div>
-            <div class="chart-legend" id="hist-legend"></div>
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-h"><span class="t">30-Day Peg Stability</span><span class="s">USDT &amp; USDC · CoinGecko</span></div>
-            <div class="card-b">
-              <div class="cw h200"><canvas id="peg"></canvas></div>
-              <p style="font-family:var(--mono);font-size:10px;color:var(--faint);line-height:1.6;margin-top:10px">Daily price vs $1.0000. Sustained deviation signals reserve or market stress.</p>
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-h"><span class="t">30-Day Supply Growth</span><span class="s">% change in circulating</span></div>
-            <div class="card-b"><div class="cw h200"><canvas id="change"></canvas></div></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- FLOWS -->
-    <section id="flows">
-      <div class="section-label"><h2>Flows</h2><span class="rule"></span><span class="n">mint · burn · reach</span></div>
-      <div class="grid-3 equal">
-        <div class="card">
-          <div class="card-h"><span class="t">24h Supply Change</span><span class="s">mint / burn</span></div>
-          <div class="card-b" id="supply-flow"></div>
-        </div>
-        <div class="card">
-          <div class="card-h"><span class="t">Chain Coverage</span><span class="s"># of chains</span></div>
-          <div class="card-b"><div class="cw h200"><canvas id="chain"></canvas></div></div>
-        </div>
-        <div class="card">
-          <div class="card-h"><span class="t">7-Day Mint / Burn</span><span class="s">supply Δ</span></div>
-          <div class="card-b" id="mintburn"></div>
-        </div>
-      </div>
-
-      <div class="grid-3" style="margin-top:14px">
-        <div class="card" style="grid-column:1 / -1">
-          <div class="card-h"><span class="t">Live Computed Metrics</span><span class="s">derived from DeFiLlama</span></div>
-          <div class="card-b"><div class="metrics" id="metrics"></div></div>
-        </div>
-      </div>
-    </section>
-
-    <footer>
-      <span>Supply &amp; history · <b>stablecoins.llama.fi</b> &nbsp;·&nbsp; peg price · <b>api.coingecko.com</b> &nbsp;·&nbsp; no API key required</span>
-      <span id="footer-updated">—</span>
-    </footer>
+  <div class="dsb">
+    <span>Sources: <b>DeFiLlama Stablecoins API</b> (market caps, supply, history) + <b>CoinGecko API</b> (peg price chart) — no API key required</span>
+    <button class="rbtn" onclick="location.reload()">↺ REFRESH</button>
   </div>
 
-  <!-- MOBILE NAV -->
-  <nav class="tabbar" id="tabbar">
-    <button data-target="overview" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>Overview</button>
-    <button data-target="markets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>Markets</button>
-    <button data-target="charts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 15l5-5 4 4 7-8"/></svg>Charts</button>
-    <button data-target="flows"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10l-3-3M17 17H7l3 3"/></svg>Flows</button>
-  </nav>
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hc g"><div class="hlbl">Total Stablecoin Market Cap</div><div class="hval" id="h-mc">—</div><div class="hsub" id="h-mc-sub">fetching…</div></div>
+    <div class="hc a"><div class="hlbl">USDT Circulating Supply</div><div class="hval" id="h-usdt">—</div><div class="hsub" id="h-usdt-sub">fetching…</div></div>
+    <div class="hc b"><div class="hlbl">USDC Circulating Supply</div><div class="hval" id="h-usdc">—</div><div class="hsub" id="h-usdc-sub">fetching…</div></div>
+    <div class="hc p"><div class="hlbl">USDT Dominance</div><div class="hval" id="h-dom">—</div><div class="hsub">Of tracked stablecoin supply</div></div>
+    <div class="hc c"><div class="hlbl">Total Stablecoins Tracked</div><div class="hval" id="h-count">—</div><div class="hsub" id="h-count-sub">by DeFiLlama</div></div>
+  </div>
 
-  <!-- DETAIL SHEET -->
-  <div id="scrim"></div>
-  <div id="sheet" role="dialog" aria-modal="true" aria-label="Asset detail"><div class="grab"></div><div id="sheet-content"></div></div>
+  <!-- ROW 1: Table + Donut -->
+  <div class="grid-main">
+    <div class="panel">
+      <div class="ph">
+        <span class="pt">Top Stablecoins by Market Cap</span>
+        <span class="pb" id="tbu">Live · DeFiLlama</span>
+      </div>
+      <table class="ct">
+        <thead><tr>
+          <th>#</th>
+          <th style="text-align:left">Asset</th>
+          <th>Market Cap</th>
+          <th>Dominance</th>
+          <th>24h Supply Δ</th>
+          <th>7d Supply Δ</th>
+          <th>30d Supply Δ</th>
+          <th>Chains</th>
+          <th>Type</th>
+        </tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <div class="ph"><span class="pt">Market Share</span><span class="pb">% of Tracked Supply</span></div>
+      <div class="pbd">
+        <div class="dw">
+          <div class="da">
+            <canvas id="donut" width="150" height="150"></canvas>
+            <div class="dc"><span class="dt" id="dtot">—</span><span class="dl">Total</span></div>
+          </div>
+          <div class="dleg" id="dleg"></div>
+        </div>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+          <div class="pt" style="margin-bottom:10px">Fiat-backed vs Crypto-backed</div>
+          <div id="cdbar" style="height:10px;border-radius:5px;background:var(--border);overflow:hidden;display:flex"></div>
+          <div style="display:flex;justify-content:space-between;margin-top:6px">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--blue)" id="cd-c">■ —</span>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--purple)" id="cd-d">■ —</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORICAL MARKET CAP — full width -->
+  <div class="panel" style="margin-bottom:16px">
+    <div class="ph">
+      <span class="pt">Historical Stablecoin Market Cap</span>
+      <span class="pb">All-time · DeFiLlama stablecoincharts/all</span>
+    </div>
+    <div class="pbd">
+      <div class="cw260"><canvas id="histc"></canvas></div>
+      <div style="margin-top:10px;display:flex;align-items:center;gap:16px;flex-wrap:wrap" id="hist-leg"></div>
+    </div>
+  </div>
+
+  <!-- ROW 2: Peg Stability + Supply Change Ranking + 30d Change -->
+  <div class="grid-3">
+    <div class="panel">
+      <div class="ph"><span class="pt">30-Day Peg Stability</span><span class="pb">USDT &amp; USDC vs $1.00 · CoinGecko</span></div>
+      <div class="pbd">
+        <div class="cw160"><canvas id="pegc"></canvas></div>
+        <div style="margin-top:10px;font-size:10px;color:var(--text-dim);line-height:1.5">Live 30-day price history. Deviation from $1.00 signals reserve or market stress.</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ph"><span class="pt">24h Supply Change</span><span class="pb">Mint / Burn Activity · DeFiLlama</span></div>
+      <div class="pbd" id="supplylist"></div>
+    </div>
+
+    <div class="panel">
+      <div class="ph"><span class="pt">30-Day Supply Growth</span><span class="pb">% Change in Circulating Supply</span></div>
+      <div class="pbd"><div class="cw200"><canvas id="changec"></canvas></div></div>
+    </div>
+  </div>
+
+  <!-- ROW 3: Metrics + Chain Coverage + Mint/Burn Detail -->
+  <div class="grid-3">
+    <div class="panel">
+      <div class="ph"><span class="pt">Live Computed Metrics</span><span class="pb">Derived from DeFiLlama</span></div>
+      <div class="pbd"><div class="mg" id="mgl"></div></div>
+    </div>
+
+    <div class="panel">
+      <div class="ph"><span class="pt">Chain Coverage</span><span class="pb">No. of Chains · DeFiLlama</span></div>
+      <div class="pbd"><div class="cw200"><canvas id="chainc"></canvas></div></div>
+    </div>
+
+    <div class="panel">
+      <div class="ph"><span class="pt">7-Day Mint / Burn Detail</span><span class="pb">Supply Δ · DeFiLlama</span></div>
+      <div class="pbd" id="mintburn"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span>Market cap &amp; supply data: <b style="color:var(--text-secondary)">DeFiLlama Stablecoins API</b> (stablecoins.llama.fi) · Peg price chart: <b style="color:var(--text-secondary)">CoinGecko API</b> (api.coingecko.com) · No API key required</span>
+  <span id="fup">—</span>
+</footer>
 
 <script>
-/* ══════════════════════════════  DATA LAYER  ══════════════════════════════ */
-const DL = 'https://stablecoins.llama.fi';
-const CG = 'https://api.coingecko.com/api/v3';
+// ── SOURCES ──────────────────────────────────────────────────────────
+const DL  = 'https://stablecoins.llama.fi';
+const CG  = 'https://api.coingecko.com/api/v3';
 
+// Target stablecoins by symbol (DeFiLlama uses symbol matching)
 const TARGETS = ['USDT','USDC','USDe','USDS','FDUSD','PYUSD','RLUSD','USDD','DAI','FRAX','TUSD','BUSD'];
+
 const META = {
-  USDT:{name:'Tether',color:'#26A17B'}, USDC:{name:'Circle USD Coin',color:'#2775CA'},
-  USDe:{name:'Ethena',color:'#A855F7'}, USDS:{name:'Sky (ex-DAI)',color:'#F5A623'},
-  DAI:{name:'Dai',color:'#F5AC37'},     FDUSD:{name:'First Digital USD',color:'#F0B90B'},
-  PYUSD:{name:'PayPal USD',color:'#4A90E2'}, RLUSD:{name:'Ripple USD',color:'#00AAE4'},
-  USDD:{name:'TRON USD',color:'#CC3344'}, FRAX:{name:'Frax',color:'#9AA0A6'},
-  TUSD:{name:'TrueUSD',color:'#1C62B9'},  BUSD:{name:'Binance USD',color:'#F0B90B'},
+  'USDT': {name:'Tether',            color:'#26a17b'},
+  'USDC': {name:'Circle USD Coin',   color:'#2775ca'},
+  'USDe': {name:'Ethena',            color:'#a855f7'},
+  'USDS': {name:'Sky (ex-DAI)',       color:'#f59e0b'},
+  'DAI':  {name:'Dai',               color:'#f5ac37'},
+  'FDUSD':{name:'First Digital USD', color:'#f0b90b'},
+  'PYUSD':{name:'PayPal USD',        color:'#4a90e2'},
+  'RLUSD':{name:'Ripple USD',        color:'#00aae4'},
+  'USDD': {name:'TRON USD',          color:'#cc0000'},
+  'FRAX': {name:'Frax',              color:'#000000'},
+  'TUSD': {name:'TrueUSD',           color:'#1c62b9'},
+  'BUSD': {name:'Binance USD',       color:'#f0b90b'},
 };
-const FALLBACK = '#5A6B7B';
+const FALLBACK_COLOR = '#4a5568';
+
+Chart.defaults.color = '#6b8fa8';
+Chart.defaults.font.family = "'IBM Plex Mono', monospace";
+Chart.defaults.font.size = 10;
 
 const $ = id => document.getElementById(id);
-const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-
-const state = {
-  coins:[], allCoins:[], totalHist:null, coinHists:{}, peg:null,
-  sort:{key:'mc',dir:-1}, filter:'', lastHeavy:0,
-};
-let charts = { donut:null, peg:null, change:null, chain:null, hist:null };
-let localOK = (() => { try{ localStorage.setItem('__t','1'); localStorage.removeItem('__t'); return true;}catch(e){return false;} })();
-
-/* ── formatting ── */
-function fmtB(n){ if(n==null||isNaN(n))return '—';
-  const a=Math.abs(n),s=n<0?'-$':'$';
-  if(a>=1e12)return s+(a/1e12).toFixed(2)+'T';
-  if(a>=1e9) return s+(a/1e9).toFixed(1)+'B';
-  if(a>=1e6) return s+(a/1e6).toFixed(0)+'M';
-  if(a>=1e3) return s+(a/1e3).toFixed(0)+'K';
-  return s+a.toFixed(0);
+function fmtB(n) {
+  if (!n && n !== 0) return '—';
+  if (n >= 1e12) return '$' + (n / 1e12).toFixed(2) + 'T';
+  if (n >= 1e9)  return '$' + (n / 1e9).toFixed(1) + 'B';
+  if (n >= 1e6)  return '$' + (n / 1e6).toFixed(0) + 'M';
+  return '$' + n.toFixed(0);
 }
-function fmtPct(n,d=2){ if(n==null||isNaN(n))return '—'; return (n>0?'+':'')+n.toFixed(d)+'%'; }
-function pctChange(cur,prev){ if(!prev||!cur)return null; return (cur-prev)/prev*100; }
-const circ = c => c?.circulating?.peggedUSD || 0;
-function prev(c,p){ return p==='1d'?(c?.circulatingPrevDay?.peggedUSD||0):p==='7d'?(c?.circulatingPrevWeek?.peggedUSD||0):(c?.circulatingPrevMonth?.peggedUSD||0); }
-const color = s => META[s]?.color || FALLBACK;
-function pegType(m){ if(!m)return 'fiat'; if(m.includes('fiat'))return 'fiat'; if(m.includes('crypto'))return 'crypto'; return 'algo'; }
-const priceOf = c => (typeof c?.price==='number' && c.price>0) ? c.price : null;
-const devBp = c => { const p=priceOf(c); return p==null?null:(p-1)*10000; };
-
-/* ══════════════════════════════  RENDER  ══════════════════════════════ */
-function filterTop(all){
-  const bySym={};
-  all.forEach(c=>{const s=c.symbol?.toUpperCase(); if(!bySym[s]||circ(c)>circ(bySym[s]))bySym[s]=c;});
-  let res=TARGETS.map(s=>bySym[s]).filter(Boolean);
-  if(res.length<8){
-    const rest=all.filter(c=>!TARGETS.includes(c.symbol?.toUpperCase())).sort((a,b)=>circ(b)-circ(a)).slice(0,8-res.length);
-    res=[...res,...rest];
-  }
-  return res.sort((a,b)=>circ(b)-circ(a)).slice(0,8);
+function fmtPct(n, dec = 2) {
+  if (n == null || isNaN(n)) return '—';
+  return (n > 0 ? '+' : '') + n.toFixed(dec) + '%';
+}
+function pctChange(cur, prev) {
+  if (!prev || !cur) return null;
+  return (cur - prev) / prev * 100;
+}
+function setLoader(p, m) { $('lbf').style.width = p + '%'; $('lst').textContent = m; }
+function nowStr() {
+  return new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });
+}
+function getCirc(coin) { return coin?.circulating?.peggedUSD || 0; }
+function getPrev(coin, period) {
+  if (period === '1d') return coin?.circulatingPrevDay?.peggedUSD || 0;
+  if (period === '7d') return coin?.circulatingPrevWeek?.peggedUSD || 0;
+  if (period === '30d') return coin?.circulatingPrevMonth?.peggedUSD || 0;
+  return 0;
+}
+function coinColor(sym) { return META[sym]?.color || FALLBACK_COLOR; }
+function pegType(mech) {
+  if (!mech) return 'fiat';
+  if (mech.includes('fiat')) return 'fiat';
+  if (mech.includes('crypto')) return 'crypto';
+  return 'algo';
 }
 
-function buildHero(coins,all){
-  const total=all.reduce((s,c)=>s+circ(c),0);
-  const total1d=all.reduce((s,c)=>s+prev(c,'1d'),0);
-  const usdt=coins.find(c=>c.symbol?.toUpperCase()==='USDT');
-  const usdc=coins.find(c=>c.symbol?.toUpperCase()==='USDC');
-  const d=pctChange(total,total1d);
-  $('h-mc').textContent=fmtB(total);
-  const dc=$('h-mc-delta'); dc.textContent=fmtPct(d); dc.className='delta '+((d||0)>=0?'pos':'neg');
-  $('h-mc-sub').textContent=`across ${all.length} assets · 24h`;
-  $('h-usdt').textContent=fmtB(circ(usdt));
-  const u=pctChange(circ(usdt),prev(usdt,'1d')); const ue=$('h-usdt-d'); ue.textContent='24h '+fmtPct(u); ue.className='d '+((u||0)>=0?'pos':'neg');
-  $('h-usdc').textContent=fmtB(circ(usdc));
-  const v=pctChange(circ(usdc),prev(usdc,'1d')); const ve=$('h-usdc-d'); ve.textContent='24h '+fmtPct(v); ve.className='d '+((v||0)>=0?'pos':'neg');
-}
+let donutC, pegC, changeC, chainC, histC;
 
-/* ── signature peg instrument ── */
-function buildPegInstrument(coins){
-  const scale=$('pi-scale'); const RANGE=100; // ±100 bp
-  const withPeg=coins.map(c=>({c,bp:devBp(c)})).filter(x=>x.bp!=null);
-  if(!withPeg.length){ scale.innerHTML=`<div style="height:100%;display:grid;place-items:center;font-family:var(--mono);font-size:10px;color:var(--faint)">Peg price data unavailable right now.</div>`; return; }
-
-  const pos = bp => 50 + Math.max(-1,Math.min(1,bp/RANGE))*50; // % across
-  let html='';
-  // bands
-  html+=`<div class="pi-track">
-    <div class="pi-band" style="left:${pos(-RANGE)}%;width:${pos(-50)-pos(-RANGE)}%;background:var(--danger-dim)"></div>
-    <div class="pi-band" style="left:${pos(-50)}%;width:${pos(-25)-pos(-50)}%;background:var(--amber-dim)"></div>
-    <div class="pi-band" style="left:${pos(-25)}%;width:${pos(25)-pos(-25)}%;background:var(--mint-dim)"></div>
-    <div class="pi-band" style="left:${pos(25)}%;width:${pos(50)-pos(25)}%;background:var(--amber-dim)"></div>
-    <div class="pi-band" style="left:${pos(50)}%;width:${pos(RANGE)-pos(50)}%;background:var(--danger-dim)"></div>
-  </div>`;
-  html+=`<div class="pi-center"></div>`;
-  [-50,50].forEach(g=>{ html+=`<div class="pi-grad" style="left:${pos(g)}%">${g>0?'+':''}${g}bp</div>`; });
-
-  // tight cluster (|bp|<=5) collapses to one pill; outliers get labelled markers
-  const tight=withPeg.filter(x=>Math.abs(x.bp)<=5);
-  const out=withPeg.filter(x=>Math.abs(x.bp)>5).sort((a,b)=>Math.abs(b.bp)-Math.abs(a.bp));
-  if(tight.length){ html+=`<div class="pi-cluster" style="left:50%"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:var(--mint)"></span>${tight.length} holding within ±5&nbsp;bp</div>`; }
-  out.forEach((x,i)=>{
-    const sym=x.c.symbol?.toUpperCase(); const col=color(sym); const up=i%2===0;
-    const cls=Math.abs(x.bp)>50?'var(--danger)':Math.abs(x.bp)>25?'var(--amber)':col;
-    html+=`<div class="pi-marker ${up?'up':''}" style="left:${pos(x.bp)}%" title="${sym} · ${x.bp>0?'+':''}${x.bp.toFixed(1)}bp · $${priceOf(x.c).toFixed(4)}">
-      <span class="lab" style="color:${col}">${sym} ${x.bp>0?'+':''}${x.bp.toFixed(0)}</span>
-      <span class="stem" style="background:${cls}"></span>
-    </div>`;
+// ── FILTER & SORT COINS ───────────────────────────────────────────────
+function filterCoins(all) {
+  // Find top stablecoins by USD market cap, prefer our target list, take top 8
+  const bySymbol = {};
+  all.forEach(c => {
+    const sym = c.symbol?.toUpperCase();
+    const mc = getCirc(c);
+    if (!bySymbol[sym] || mc > getCirc(bySymbol[sym])) bySymbol[sym] = c;
   });
-  scale.innerHTML=html;
-}
-
-/* aggregate peg health chip */
-function buildPegChip(coins){
-  const devs=coins.map(devBp).filter(v=>v!=null).map(Math.abs);
-  const chip=$('peg-chip'), txt=$('peg-chip-txt');
-  if(!devs.length){ chip.className='peg-chip'; txt.textContent='NO PEG DATA'; return; }
-  const worst=Math.max(...devs);
-  if(worst>50){ chip.className='peg-chip bad'; txt.textContent='DEPEG WATCH'; }
-  else if(worst>25){ chip.className='peg-chip watch'; txt.textContent='PEG WATCH'; }
-  else { chip.className='peg-chip ok'; txt.textContent='PEG STABLE'; }
-}
-
-/* ── markets table + cards (sortable, filterable) ── */
-const COLS=[
-  {key:'idx',  label:'#',       sortable:false},
-  {key:'asset',label:'Asset',   sortable:false},
-  {key:'mc',   label:'Mkt Cap', sortable:true},
-  {key:'peg',  label:'Peg',     sortable:true},
-  {key:'dom',  label:'Dom.',    sortable:true},
-  {key:'d24',  label:'24h Δ',   sortable:true},
-  {key:'d7',   label:'7d Δ',    sortable:true},
-  {key:'d30',  label:'30d Δ',   sortable:true},
-  {key:'chains',label:'Chains', sortable:true},
-  {key:'type', label:'Type',    sortable:false},
-];
-function sortVal(c,key){
-  switch(key){
-    case 'mc':return circ(c);
-    case 'peg':return devBp(c)==null?Infinity:Math.abs(devBp(c));
-    case 'dom':return circ(c);
-    case 'd24':return pctChange(circ(c),prev(c,'1d'))||-1e9;
-    case 'd7': return pctChange(circ(c),prev(c,'7d'))||-1e9;
-    case 'd30':return pctChange(circ(c),prev(c,'30d'))||-1e9;
-    case 'chains':return c.chains?.length||0;
-    default:return 0;
+  // Get targets that exist, then fill with remaining top coins
+  let result = TARGETS.map(s => bySymbol[s]).filter(Boolean);
+  if (result.length < 8) {
+    const topRest = all
+      .filter(c => !TARGETS.includes(c.symbol?.toUpperCase()))
+      .sort((a, b) => getCirc(b) - getCirc(a))
+      .slice(0, 8 - result.length);
+    result = [...result, ...topRest];
   }
+  return result.sort((a, b) => getCirc(b) - getCirc(a)).slice(0, 8);
 }
-function visibleCoins(){
-  const f=state.filter.trim().toLowerCase();
-  let list=state.coins.filter(c=>!f || c.symbol?.toLowerCase().includes(f) || c.name?.toLowerCase().includes(f));
-  const {key,dir}=state.sort;
-  list=[...list].sort((a,b)=>(sortVal(a,key)-sortVal(b,key))*dir);
-  return list;
-}
-function buildMarketsHead(){
-  $('mkt-head').innerHTML=COLS.map(col=>{
-    const active=state.sort.key===col.key;
-    const arw=active?(state.sort.dir<0?'↓':'↑'):'';
-    return `<th class="${col.sortable?'sortable':''} ${active?'active':''}" data-key="${col.key}">${col.label}<span class="arw">${arw||'↕'}</span></th>`;
-  }).join('');
-  $('mkt-head').querySelectorAll('th.sortable').forEach(th=>{
-    th.onclick=()=>{ const k=th.dataset.key; if(state.sort.key===k)state.sort.dir*=-1; else state.sort={key:k,dir:-1}; buildMarkets(); };
-  });
-}
-function buildMarkets(){
-  const list=visibleCoins();
-  const totalShown=state.coins.reduce((s,c)=>s+circ(c),0);
-  const topMc=Math.max(...state.coins.map(circ),1);
-  buildMarketsHead();
-  $('mkt-count').textContent=`${list.length} / ${state.coins.length}`;
-  $('mkt-n').textContent=`${state.coins.length} tracked`;
 
-  $('mkt-body').innerHTML=list.map(c=>{
-    const sym=c.symbol?.toUpperCase(), mc=circ(c), col=color(sym);
-    const dom=(mc/totalShown*100).toFixed(1), bar=(mc/topMc*100).toFixed(1);
-    const d24=pctChange(mc,prev(c,'1d')),d7=pctChange(mc,prev(c,'7d')),d30=pctChange(mc,prev(c,'30d'));
-    const bp=devBp(c), p=priceOf(c);
-    const pegHtml = p==null?'<span style="color:var(--faint)">—</span>'
-      :`<span class="peg-val" style="color:${Math.abs(bp)>50?'var(--danger)':Math.abs(bp)>25?'var(--amber)':'var(--ink)'}">$${p.toFixed(4)}<span class="dev">${bp>0?'+':''}${bp.toFixed(0)}bp</span></span>`;
-    const t=pegType(c.pegMechanism);
-    const chip=`<span class="chip ${t}">${t==='fiat'?'Fiat':t==='crypto'?'Crypto':'Algo'}</span>`;
-    const idx=state.coins.indexOf(c)+1;
-    return `<tr data-sym="${sym}">
-      <td class="idx">${String(idx).padStart(2,'0')}</td>
-      <td><div class="asset" style="color:${col}"><span class="cd" style="background:${col}"></span><div><div class="sym">${sym}</div><div class="nm">${c.name}</div></div></div></td>
-      <td><span class="mcbar"><span class="track"><span class="fill" style="width:${bar}%;background:${col}"></span></span><b>${fmtB(mc)}</b></span></td>
-      <td>${pegHtml}</td>
-      <td><span style="color:${col};font-weight:600">${dom}%</span></td>
-      <td class="${(d24||0)>=0?'pos':'neg'}">${fmtPct(d24)}</td>
-      <td class="${(d7||0)>=0?'pos':'neg'}">${fmtPct(d7)}</td>
-      <td class="${(d30||0)>=0?'pos':'neg'}">${fmtPct(d30)}</td>
-      <td style="color:var(--muted)">${c.chains?.length||'—'}</td>
-      <td>${chip}</td>
+// ── HERO ──────────────────────────────────────────────────────────────
+function buildHero(coins, allCoins) {
+  // True market total across every stablecoin DeFiLlama tracks, not just the 8 shown
+  const marketTotal = allCoins.reduce((s, c) => s + getCirc(c), 0);
+  const usdt  = coins.find(c => c.symbol?.toUpperCase() === 'USDT');
+  const usdc  = coins.find(c => c.symbol?.toUpperCase() === 'USDC');
+  $('h-mc').textContent     = fmtB(marketTotal);
+  $('h-mc-sub').textContent = 'Across ' + allCoins.length + ' tracked stablecoins';
+  $('h-usdt').textContent   = fmtB(getCirc(usdt));
+  const u24 = pctChange(getCirc(usdt), getPrev(usdt, '1d'));
+  $('h-usdt-sub').textContent = '24h: ' + fmtPct(u24);
+  $('h-usdc').textContent   = fmtB(getCirc(usdc));
+  const c24 = pctChange(getCirc(usdc), getPrev(usdc, '1d'));
+  $('h-usdc-sub').textContent = '24h: ' + fmtPct(c24);
+  $('h-dom').textContent    = (usdt && marketTotal) ? (getCirc(usdt) / marketTotal * 100).toFixed(1) + '%' : '—';
+  $('h-count').textContent  = allCoins.length;
+  $('h-count-sub').textContent = 'across all chains';
+}
+
+// ── TABLE ──────────────────────────────────────────────────────────────
+function buildTable(coins) {
+  const total = coins.reduce((s, c) => s + getCirc(c), 0);
+  const topMc = getCirc(coins[0]);
+  $('tb').innerHTML = coins.map((c, i) => {
+    const sym  = c.symbol?.toUpperCase();
+    const mc   = getCirc(c);
+    const dom  = (mc / total * 100).toFixed(1);
+    const bar  = (mc / topMc * 100).toFixed(1);
+    const d24  = pctChange(mc, getPrev(c, '1d'));
+    const d7   = pctChange(mc, getPrev(c, '7d'));
+    const d30  = pctChange(mc, getPrev(c, '30d'));
+    const color = coinColor(sym);
+    const type  = pegType(c.pegMechanism);
+    const chains = c.chains?.length || '—';
+    const typeTag = type === 'fiat'
+      ? '<span class="pt-fiat">Fiat</span>'
+      : type === 'crypto'
+        ? '<span class="pt-crypto">Crypto</span>'
+        : '<span class="pt-algo">Algo</span>';
+    return `<tr>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim)">${String(i+1).padStart(2,'0')}</td>
+      <td><div class="ci">
+        <div class="cd" style="background:${color}"></div>
+        <div><div class="ck" style="color:${color}">${sym}</div><div class="cn">${c.name}</div></div>
+      </div></td>
+      <td><div class="mbw">
+        <div class="mbt"><div class="mbf" style="width:${bar}%;background:${color}"></div></div>
+        <span class="mv">${fmtB(mc)}</span>
+      </div></td>
+      <td><span style="font-weight:600;color:${color}">${dom}%</span></td>
+      <td class="${(d24||0)>=0?'pos':'neg'}" style="font-size:11px">${fmtPct(d24)}</td>
+      <td class="${(d7||0)>=0?'pos':'neg'}" style="font-size:11px">${fmtPct(d7)}</td>
+      <td class="${(d30||0)>=0?'pos':'neg'}" style="font-size:11px">${fmtPct(d30)}</td>
+      <td style="color:var(--text-secondary);font-size:11px">${chains}</td>
+      <td>${typeTag}</td>
     </tr>`;
   }).join('');
-  $('mkt-body').querySelectorAll('tr').forEach(tr=>tr.onclick=()=>openSheet(tr.dataset.sym));
+}
 
-  // mobile cards
-  $('mkt-cards').innerHTML=list.map(c=>{
-    const sym=c.symbol?.toUpperCase(), mc=circ(c), col=color(sym);
-    const dom=(mc/totalShown*100).toFixed(1), bar=(mc/topMc*100).toFixed(1);
-    const d24=pctChange(mc,prev(c,'1d')),d7=pctChange(mc,prev(c,'7d')),d30=pctChange(mc,prev(c,'30d'));
-    const bp=devBp(c),p=priceOf(c); const idx=state.coins.indexOf(c)+1;
-    const pegTxt=p==null?'—':`$${p.toFixed(4)}`;
-    return `<div class="coin-card" data-sym="${sym}">
-      <div class="cc-top" style="color:${col}">
-        <span class="idx" style="color:var(--faint)">${String(idx).padStart(2,'0')}</span>
-        <span class="cd" style="width:10px;height:10px;border-radius:50%;background:${col};box-shadow:0 0 0 3px ${col}22"></span>
-        <div><div class="sym">${sym}</div><div class="nm">${c.name}</div></div>
-        <div class="mc"><div class="v" style="color:var(--ink)">${fmtB(mc)}</div><div class="dom">${dom}% dom</div></div>
+// ── DONUT ──────────────────────────────────────────────────────────────
+function buildDonut(coins) {
+  const total = coins.reduce((s, c) => s + getCirc(c), 0);
+  $('dtot').textContent = fmtB(total);
+
+  // fiat vs crypto split
+  const fiatMc  = coins.filter(c => pegType(c.pegMechanism) === 'fiat').reduce((s, c) => s + getCirc(c), 0);
+  const cryptoMc = total - fiatMc;
+  const fPct = Math.round(fiatMc / total * 100);
+  const cPct = 100 - fPct;
+  $('cdbar').innerHTML = `<div style="width:${fPct}%;background:var(--blue);border-radius:5px 0 0 5px"></div><div style="flex:1;background:var(--purple)"></div>`;
+  $('cd-c').textContent = `■ Fiat-backed ${fPct}%`;
+  $('cd-d').textContent = `■ Crypto-backed ${cPct}%`;
+
+  const ctx = $('donut').getContext('2d');
+  if (donutC) donutC.destroy();
+  donutC = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: coins.map(c => c.symbol?.toUpperCase()),
+      datasets: [{ data: coins.map(c => getCirc(c)), backgroundColor: coins.map(c => coinColor(c.symbol?.toUpperCase())), borderWidth: 0, hoverOffset: 4 }]
+    },
+    options: {
+      cutout: '68%',
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${fmtB(ctx.raw)} (${(ctx.raw/total*100).toFixed(1)}%)` } } },
+      animation: { animateRotate: true, duration: 900 }
+    }
+  });
+  $('dleg').innerHTML = coins.slice(0, 6).map(c => {
+    const sym = c.symbol?.toUpperCase();
+    const pct = (getCirc(c) / total * 100).toFixed(1);
+    const col = coinColor(sym);
+    return `<div class="dli"><div class="ds" style="background:${col}"></div><span class="dn">${sym}</span><span class="dp" style="color:${col}">${pct}%</span></div>`;
+  }).join('');
+}
+
+// ── HISTORICAL MARKET CAP ─────────────────────────────────────────────
+async function buildHistoricalChart(topCoins) {
+  // Total history from DeFiLlama
+  const totalHist = await fetch(`${DL}/stablecoincharts/all`).then(r => r.json()).catch(() => null);
+  if (!totalHist?.length) return;
+
+  // Per-coin history for top 4
+  const top4 = topCoins.slice(0, 4);
+  const coinHists = await Promise.all(
+    top4.map(c => fetch(`${DL}/stablecoin/${c.id}`).then(r => r.json()).catch(() => null))
+  );
+
+  // Use all available data points (full history from DeFiLlama)
+  const slice = totalHist;
+  const labels = slice.map(p => {
+    const d = new Date(p.date * 1000);
+    return `${d.toLocaleString('en-US',{month:'short'})} '${String(d.getFullYear()).slice(2)}`;
+  });
+  // Thin labels: quarterly boundaries to avoid crowding over full history
+  const _qMonths = new Set([0, 3, 6, 9]); // Jan, Apr, Jul, Oct
+  const thinLabels = labels.map((l, i) => {
+    if (i === 0) return l;
+    const prev = labels[i - 1];
+    if (l === prev) return '';
+    const d = new Date(slice[i].date * 1000);
+    return _qMonths.has(d.getMonth()) && l !== prev ? l : '';
+  });
+
+  const totalData = slice.map(p => {
+    const v = p.totalCirculatingUSD?.peggedUSD || p.totalCirculatingUSD?.peggedAll || 0;
+    return (v / 1e9).toFixed(2);
+  });
+
+  const datasets = [];
+
+  // Individual coin datasets
+  coinHists.forEach((hist, i) => {
+    if (!hist?.tokens?.length) return;
+    const coin = top4[i];
+    const sym  = coin.symbol?.toUpperCase();
+    const color = coinColor(sym);
+
+    // Map coin history dates to our label dates
+    const histMap = {};
+    hist.tokens.forEach(t => { histMap[t.date] = t.circulating?.peggedUSD || 0; });
+
+    const data = slice.map(p => {
+      const v = histMap[p.date] || 0;
+      return (v / 1e9).toFixed(2);
+    });
+
+    datasets.push({
+      label: sym,
+      data,
+      backgroundColor: color + '55',
+      borderColor: color,
+      borderWidth: 1.5,
+      pointRadius: 0,
+      fill: true,
+      tension: 0.3,
+      order: top4.length - i + 1,
+    });
+  });
+
+  // Total line on top
+  datasets.unshift({
+    label: 'Total',
+    data: totalData,
+    borderColor: '#e8f4f8',
+    backgroundColor: 'transparent',
+    borderWidth: 2.5,
+    pointRadius: 0,
+    fill: false,
+    tension: 0.3,
+    order: 0,
+  });
+
+  const ctx = $('histc').getContext('2d');
+  if (histC) histC.destroy();
+  histC = new Chart(ctx, {
+    type: 'line',
+    data: { labels: thinLabels, datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: {
+          label: ctx => ` ${ctx.dataset.label}: $${parseFloat(ctx.parsed.y).toFixed(1)}B`,
+          title: items => labels[items[0]?.dataIndex] || '',
+        }}
+      },
+      scales: {
+        x: { grid: { color: 'rgba(26,37,48,.8)' }, ticks: { font: { size: 9 }, maxRotation: 0, autoSkip: false, callback: (_, i) => thinLabels[i] || null } },
+        y: { grid: { color: 'rgba(26,37,48,.8)' }, ticks: { callback: v => `$${parseFloat(v).toFixed(0)}B`, font: { size: 9 } } }
+      }
+    }
+  });
+
+  // Legend
+  const legendItems = [{ label: 'Total', color: '#e8f4f8' }, ...top4.map(c => ({ label: c.symbol?.toUpperCase(), color: coinColor(c.symbol?.toUpperCase()) }))];
+  $('hist-leg').innerHTML = legendItems.map(l =>
+    `<span style="display:flex;align-items:center;gap:5px;font-family:'IBM Plex Mono',monospace;font-size:9px;color:${l.color}">
+      <span style="width:20px;height:2px;background:${l.color};display:inline-block;border-radius:1px"></span>${l.label}
+    </span>`
+  ).join('');
+}
+
+// ── PEG CHART (CoinGecko, keyless) ─────────────────────────────────────
+async function buildPegChart() {
+  const ids     = ['tether', 'usd-coin'];
+  const colors  = ['#26a17b', '#2775ca'];
+  const tickers = ['USDT', 'USDC'];
+
+  // CoinGecko free tier, no key required. Returns { prices: [[ts_ms, price], ...] }
+  const results = await Promise.all(
+    ids.map(id =>
+      fetch(`${CG}/coins/${id}/market_chart?vs_currency=usd&days=30&interval=daily`)
+        .then(r => r.ok ? r.json() : null)
+        .catch(() => null)
+    )
+  );
+
+  const series0 = results[0]?.prices || [];
+  if (!series0.length) {
+    // Graceful, visible fallback instead of a silently blank panel
+    $('pegc').closest('.pbd').innerHTML =
+      `<div style="height:160px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-dim);line-height:1.6;padding:0 12px">
+        Peg price history temporarily unavailable<br>(CoinGecko rate limit) — try refresh.
+      </div>`;
+    return;
+  }
+
+  const labels = series0.map(p => { const d = new Date(p[0]); return `${d.getMonth()+1}/${d.getDate()}`; });
+  const ctx = $('pegc').getContext('2d');
+  if (pegC) pegC.destroy();
+
+  const datasets = results.map((r, i) => {
+    const prices = (r?.prices || []).map(p => p[1].toFixed(5));
+    const grad = ctx.createLinearGradient(0, 0, 0, 160);
+    grad.addColorStop(0, colors[i] + '33');
+    grad.addColorStop(1, 'transparent');
+    return { label: tickers[i], data: prices, borderColor: colors[i], backgroundColor: i === 0 ? grad : 'transparent', borderWidth: 1.5, pointRadius: 0, fill: i === 0, tension: 0.3 };
+  });
+  datasets.push({ label: '$1.00', data: new Array(labels.length).fill(1), borderColor: 'rgba(255,255,255,.15)', borderDash: [4, 4], borderWidth: 1, pointRadius: 0, fill: false });
+
+  pegC = new Chart(ctx, {
+    type: 'line', data: { labels, datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: true, labels: { boxWidth: 8, padding: 10, font: { size: 9 } } } },
+      scales: {
+        x: { grid: { color: 'rgba(26,37,48,.8)' }, ticks: { maxTicksLimit: 8, font: { size: 9 } } },
+        y: { grid: { color: 'rgba(26,37,48,.8)' }, min: 0.9975, max: 1.0025, ticks: { callback: v => '$' + parseFloat(v).toFixed(4), font: { size: 9 } } }
+      }
+    }
+  });
+}
+
+// ── 24H SUPPLY CHANGE LIST ────────────────────────────────────────────
+function buildSupplyList(coins) {
+  const sorted = [...coins].sort((a, b) => {
+    const da = Math.abs(getCirc(a) - getPrev(a, '1d'));
+    const db = Math.abs(getCirc(b) - getPrev(b, '1d'));
+    return db - da;
+  });
+  const topAbs = Math.abs(getCirc(sorted[0]) - getPrev(sorted[0], '1d'));
+  $('supplylist').innerHTML = sorted.map(c => {
+    const sym   = c.symbol?.toUpperCase();
+    const delta = getCirc(c) - getPrev(c, '1d');
+    const pct   = pctChange(getCirc(c), getPrev(c, '1d'));
+    const color = coinColor(sym);
+    const barW  = topAbs > 0 ? (Math.abs(delta) / topAbs * 100).toFixed(1) : 0;
+    const barColor = delta >= 0 ? 'var(--green)' : 'var(--red)';
+    return `<div class="scr">
+      <span class="sctk" style="color:${color}">${sym}</span>
+      <div class="scbt"><div class="scbf" style="width:${barW}%;background:${barColor}"></div></div>
+      <span class="scv ${delta>=0?'pos':'neg'}">${delta >= 0 ? '+' : ''}${fmtB(delta)}</span>
+    </div>`;
+  }).join('');
+}
+
+// ── 30D CHANGE BAR ────────────────────────────────────────────────────
+function buildChangeChart(coins) {
+  const vals   = coins.map(c => pctChange(getCirc(c), getPrev(c, '30d')) || 0);
+  const labels = coins.map(c => c.symbol?.toUpperCase());
+  const colors = vals.map(v => v >= 0 ? 'rgba(0,229,160,.7)' : 'rgba(255,77,106,.7)');
+  const ctx = $('changec').getContext('2d');
+  if (changeC) changeC.destroy();
+  changeC = new Chart(ctx, {
+    type: 'bar',
+    data: { labels, datasets: [{ data: vals, backgroundColor: colors, borderRadius: 3, borderSkipped: false }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${fmtPct(ctx.raw)}` } } },
+      scales: {
+        x: { grid: { color: 'rgba(26,37,48,.8)' }, ticks: { font: { size: 9 } } },
+        y: { grid: { color: 'rgba(26,37,48,.8)' }, ticks: { callback: v => fmtPct(v, 1), font: { size: 9 } } }
+      }
+    }
+  });
+}
+
+// ── CHAIN CHART ────────────────────────────────────────────────────────
+function buildChainChart(coins) {
+  const sorted = [...coins].sort((a, b) => (b.chains?.length || 0) - (a.chains?.length || 0));
+  const ctx = $('chainc').getContext('2d');
+  if (chainC) chainC.destroy();
+  chainC = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: sorted.map(c => c.symbol?.toUpperCase()),
+      datasets: [{ data: sorted.map(c => c.chains?.length || 0), backgroundColor: sorted.map(c => coinColor(c.symbol?.toUpperCase())), borderRadius: 4, borderSkipped: false }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.x} chains` } } },
+      scales: {
+        x: { grid: { color: 'rgba(26,37,48,.8)' }, ticks: { font: { size: 9 } } },
+        y: { grid: { display: false }, ticks: { font: { size: 10, weight: '600' } } }
+      }
+    }
+  });
+}
+
+// ── 7D MINT/BURN DETAIL ───────────────────────────────────────────────
+function buildMintBurn(coins) {
+  const sorted = [...coins].sort((a, b) => {
+    const da = getCirc(a) - getPrev(a, '7d');
+    const db = getCirc(b) - getPrev(b, '7d');
+    return db - da;
+  });
+  $('mintburn').innerHTML = sorted.map(c => {
+    const sym   = c.symbol?.toUpperCase();
+    const delta = getCirc(c) - getPrev(c, '7d');
+    const pct   = pctChange(getCirc(c), getPrev(c, '7d'));
+    const color = coinColor(sym);
+    const label = delta > 0 ? '▲ MINTED' : '▼ BURNED';
+    const cls   = delta >= 0 ? 'pos' : 'neg';
+    return `<div class="mbrow">
+      <div class="mb-left">
+        <div class="mb-dot" style="background:${color}"></div>
+        <span class="mb-tk" style="color:${color}">${sym}</span>
       </div>
-      <div class="cc-bar"><div class="fill" style="width:${bar}%;background:${col}"></div></div>
-      <div class="cc-stats">
-        <div class="cc-stat peg"><div class="k">Peg</div><div class="v" style="color:${Math.abs(bp||0)>25?'var(--amber)':'var(--muted)'}">${pegTxt}</div></div>
-        <div class="cc-stat"><div class="k">24h</div><div class="v ${(d24||0)>=0?'pos':'neg'}">${fmtPct(d24,1)}</div></div>
-        <div class="cc-stat"><div class="k">7d</div><div class="v ${(d7||0)>=0?'pos':'neg'}">${fmtPct(d7,1)}</div></div>
-        <div class="cc-stat"><div class="k">30d</div><div class="v ${(d30||0)>=0?'pos':'neg'}">${fmtPct(d30,1)}</div></div>
+      <div class="mb-right">
+        <div class="mb-abs ${cls}">${delta >= 0 ? '+' : ''}${fmtB(delta)}</div>
+        <div class="mb-pct ${cls}">${label} ${fmtPct(pct)}</div>
       </div>
     </div>`;
   }).join('');
-  $('mkt-cards').querySelectorAll('.coin-card').forEach(el=>el.onclick=()=>openSheet(el.dataset.sym));
 }
 
-/* ── donut + split ── */
-function chartFonts(){ Chart.defaults.color=cssVar('--tick'); Chart.defaults.font.family="'JetBrains Mono', monospace"; Chart.defaults.font.size=10; }
-function buildDonut(coins){
-  const total=coins.reduce((s,c)=>s+circ(c),0);
-  $('donut-total').textContent=fmtB(total);
-  const fiat=coins.filter(c=>pegType(c.pegMechanism)==='fiat').reduce((s,c)=>s+circ(c),0);
-  const fP=Math.round(fiat/total*100), cP=100-fP;
-  $('split-bar').innerHTML=`<div style="width:${fP}%;background:var(--blue);border-radius:6px 0 0 6px"></div><div style="flex:1;background:var(--violet)"></div>`;
-  $('split-f').textContent=`■ Fiat ${fP}%`; $('split-c').textContent=`■ Crypto ${cP}%`;
-  const ctx=$('donut').getContext('2d');
-  if(charts.donut)charts.donut.destroy();
-  charts.donut=new Chart(ctx,{type:'doughnut',
-    data:{labels:coins.map(c=>c.symbol?.toUpperCase()),datasets:[{data:coins.map(circ),backgroundColor:coins.map(c=>color(c.symbol?.toUpperCase())),borderWidth:2,borderColor:cssVar('--surface'),hoverOffset:5}]},
-    options:{cutout:'70%',plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>` ${x.label}: ${fmtB(x.raw)} (${(x.raw/total*100).toFixed(1)}%)`}}},animation:{animateRotate:true,duration:800}}});
-  $('donut-legend').innerHTML=coins.slice(0,6).map(c=>{const s=c.symbol?.toUpperCase(),p=(circ(c)/total*100).toFixed(1),col=color(s);
-    return `<div class="dli"><i style="background:${col}"></i><span class="n">${s}</span><span class="p" style="color:${col}">${p}%</span></div>`;}).join('');
-}
+// ── METRICS ────────────────────────────────────────────────────────────
+function buildMetrics(coins) {
+  const total   = coins.reduce((s, c) => s + getCirc(c), 0);
+  const total30 = coins.reduce((s, c) => s + getPrev(c, '30d'), 0);
+  const usdt    = coins.find(c => c.symbol?.toUpperCase() === 'USDT');
+  const usdc    = coins.find(c => c.symbol?.toUpperCase() === 'USDC');
+  const topG    = [...coins].sort((a, b) => (pctChange(getCirc(b), getPrev(b,'1d'))||0) - (pctChange(getCirc(a), getPrev(a,'1d'))||0))[0];
+  const topChains = [...coins].sort((a, b) => (b.chains?.length||0) - (a.chains?.length||0))[0];
+  const totalDelta30 = pctChange(total, total30);
 
-/* ── historical mcap ── */
-async function buildHist(coins){
-  if(!state.totalHist){ state.totalHist=await fetch(`${DL}/stablecoincharts/all`).then(r=>r.json()).catch(()=>null); }
-  const hist=state.totalHist; if(!hist?.length)return;
-  const top4=coins.slice(0,4);
-  await Promise.all(top4.map(async c=>{ if(!state.coinHists[c.id]){ state.coinHists[c.id]=await fetch(`${DL}/stablecoin/${c.id}`).then(r=>r.json()).catch(()=>null); }}));
-
-  const labels=hist.map(p=>{const d=new Date(p.date*1000);return `${d.toLocaleString('en-US',{month:'short'})} '${String(d.getFullYear()).slice(2)}`;});
-  const qM=new Set([0,3,6,9]);
-  const thin=labels.map((l,i)=>{ if(i===0)return l; if(l===labels[i-1])return ''; const d=new Date(hist[i].date*1000); return qM.has(d.getMonth())?l:''; });
-  const totalData=hist.map(p=>((p.totalCirculatingUSD?.peggedUSD||p.totalCirculatingUSD?.peggedAll||0)/1e9).toFixed(2));
-
-  const ds=[];
-  top4.forEach((c,i)=>{ const h=state.coinHists[c.id]; if(!h?.tokens?.length)return;
-    const sym=c.symbol?.toUpperCase(),col=color(sym); const m={}; h.tokens.forEach(t=>m[t.date]=t.circulating?.peggedUSD||0);
-    ds.push({label:sym,data:hist.map(p=>((m[p.date]||0)/1e9).toFixed(2)),backgroundColor:col+'44',borderColor:col,borderWidth:1.5,pointRadius:0,fill:true,tension:.3,order:top4.length-i+1});
-  });
-  ds.unshift({label:'Total',data:totalData,borderColor:cssVar('--ink'),backgroundColor:'transparent',borderWidth:2.4,pointRadius:0,fill:false,tension:.3,order:0});
-
-  const ctx=$('hist').getContext('2d');
-  if(charts.hist)charts.hist.destroy();
-  charts.hist=new Chart(ctx,{type:'line',data:{labels:thin,datasets:ds},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
-    plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>` ${x.dataset.label}: $${parseFloat(x.parsed.y).toFixed(1)}B`,title:it=>labels[it[0]?.dataIndex]||''}}},
-    scales:{x:{grid:{color:cssVar('--grid')},ticks:{font:{size:9},maxRotation:0,autoSkip:false,callback:(_,i)=>thin[i]||null}},y:{grid:{color:cssVar('--grid')},ticks:{callback:v=>`$${parseFloat(v).toFixed(0)}B`,font:{size:9}}}}}});
-  const items=[{label:'Total',color:cssVar('--ink')},...top4.map(c=>({label:c.symbol?.toUpperCase(),color:color(c.symbol?.toUpperCase())}))];
-  $('hist-legend').innerHTML=items.map(l=>`<span style="color:${l.color}"><i style="background:${l.color}"></i>${l.label}</span>`).join('');
-}
-
-/* ── peg line (CoinGecko) ── */
-async function buildPegChart(){
-  const ids=['tether','usd-coin'],cols=['#26A17B','#2775CA'],tk=['USDT','USDC'];
-  const res=await Promise.all(ids.map(id=>fetch(`${CG}/coins/${id}/market_chart?vs_currency=usd&days=30&interval=daily`).then(r=>r.ok?r.json():null).catch(()=>null)));
-  const s0=res[0]?.prices||[];
-  const box=$('peg').closest('.card-b');
-  if(!s0.length){ box.querySelector('.cw').innerHTML=`<div style="height:100%;display:grid;place-items:center;text-align:center;font-family:var(--mono);font-size:10px;color:var(--faint);line-height:1.6">Peg price history is rate-limited right now.<br>The peg gauge above stays live from DeFiLlama.</div>`; return; }
-  const labels=s0.map(p=>{const d=new Date(p[0]);return `${d.getMonth()+1}/${d.getDate()}`;});
-  const ctx=$('peg').getContext('2d');
-  if(charts.peg)charts.peg.destroy();
-  const ds=res.map((r,i)=>{const px=(r?.prices||[]).map(p=>p[1].toFixed(5));const g=ctx.createLinearGradient(0,0,0,200);g.addColorStop(0,cols[i]+'33');g.addColorStop(1,'transparent');
-    return {label:tk[i],data:px,borderColor:cols[i],backgroundColor:i===0?g:'transparent',borderWidth:1.6,pointRadius:0,fill:i===0,tension:.3};});
-  ds.push({label:'$1.00',data:new Array(labels.length).fill(1),borderColor:cssVar('--muted'),borderDash:[4,4],borderWidth:1,pointRadius:0,fill:false});
-  charts.peg=new Chart(ctx,{type:'line',data:{labels,datasets:ds},options:{responsive:true,maintainAspectRatio:false,
-    plugins:{legend:{display:true,labels:{boxWidth:8,padding:10,font:{size:9}}}},
-    scales:{x:{grid:{color:cssVar('--grid')},ticks:{maxTicksLimit:8,font:{size:9}}},y:{grid:{color:cssVar('--grid')},min:.9975,max:1.0025,ticks:{callback:v=>'$'+parseFloat(v).toFixed(4),font:{size:9}}}}}});
-}
-
-/* ── supply change (24h) list ── */
-function buildSupplyFlow(coins){
-  const sorted=[...coins].sort((a,b)=>Math.abs(circ(b)-prev(b,'1d'))-Math.abs(circ(a)-prev(a,'1d')));
-  const top=Math.abs(circ(sorted[0])-prev(sorted[0],'1d'))||1;
-  $('supply-flow').innerHTML=sorted.map(c=>{const sym=c.symbol?.toUpperCase(),col=color(sym),d=circ(c)-prev(c,'1d');
-    const w=(Math.abs(d)/top*100).toFixed(1),bc=d>=0?'var(--mint)':'var(--danger)';
-    return `<div class="flow-row"><span class="sym" style="color:${col}">${sym}</span><span class="track"><span class="fill" style="width:${w}%;background:${bc}"></span></span><span class="val ${d>=0?'pos':'neg'}">${d>=0?'+':''}${fmtB(d)}</span></div>`;}).join('');
-}
-
-/* ── 30d change bar ── */
-function buildChange(coins){
-  const vals=coins.map(c=>pctChange(circ(c),prev(c,'30d'))||0),labels=coins.map(c=>c.symbol?.toUpperCase());
-  const bg=vals.map(v=>v>=0?'rgba(52,229,176,.7)':'rgba(255,84,112,.75)');
-  const ctx=$('change').getContext('2d');
-  if(charts.change)charts.change.destroy();
-  charts.change=new Chart(ctx,{type:'bar',data:{labels,datasets:[{data:vals,backgroundColor:bg,borderRadius:4,borderSkipped:false}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>` ${fmtPct(x.raw)}`}}},
-    scales:{x:{grid:{color:cssVar('--grid')},ticks:{font:{size:9}}},y:{grid:{color:cssVar('--grid')},ticks:{callback:v=>fmtPct(v,0),font:{size:9}}}}}});
-}
-
-/* ── chain coverage ── */
-function buildChain(coins){
-  const sorted=[...coins].sort((a,b)=>(b.chains?.length||0)-(a.chains?.length||0));
-  const ctx=$('chain').getContext('2d');
-  if(charts.chain)charts.chain.destroy();
-  charts.chain=new Chart(ctx,{type:'bar',data:{labels:sorted.map(c=>c.symbol?.toUpperCase()),datasets:[{data:sorted.map(c=>c.chains?.length||0),backgroundColor:sorted.map(c=>color(c.symbol?.toUpperCase())),borderRadius:4,borderSkipped:false}]},
-    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>` ${x.parsed.x} chains`}}},
-    scales:{x:{grid:{color:cssVar('--grid')},ticks:{font:{size:9}}},y:{grid:{display:false},ticks:{font:{size:10,weight:'600'}}}}}});
-}
-
-/* ── 7d mint/burn ── */
-function buildMintBurn(coins){
-  const sorted=[...coins].sort((a,b)=>(circ(b)-prev(b,'7d'))-(circ(a)-prev(a,'7d')));
-  $('mintburn').innerHTML=sorted.map(c=>{const sym=c.symbol?.toUpperCase(),col=color(sym),d=circ(c)-prev(c,'7d'),p=pctChange(circ(c),prev(c,'7d'));
-    const cls=d>=0?'pos':'neg',lab=d>0?'▲ minted':'▼ burned';
-    return `<div class="mb-row"><div class="mb-l"><i style="background:${col}"></i><span class="sym" style="color:${col}">${sym}</span></div>
-      <div class="mb-r"><div class="abs ${cls}">${d>=0?'+':''}${fmtB(d)}</div><div class="pct ${cls}">${lab} ${fmtPct(p)}</div></div></div>`;}).join('');
-}
-
-/* ── computed metrics ── */
-function buildMetrics(coins){
-  const total=coins.reduce((s,c)=>s+circ(c),0),total30=coins.reduce((s,c)=>s+prev(c,'30d'),0);
-  const usdt=coins.find(c=>c.symbol?.toUpperCase()==='USDT'),usdc=coins.find(c=>c.symbol?.toUpperCase()==='USDC');
-  const topG=[...coins].sort((a,b)=>(pctChange(circ(b),prev(b,'1d'))||0)-(pctChange(circ(a),prev(a,'1d'))||0))[0];
-  const topC=[...coins].sort((a,b)=>(b.chains?.length||0)-(a.chains?.length||0))[0];
-  const d30=pctChange(total,total30);
-  const tightest=coins.map(c=>({c,bp:devBp(c)})).filter(x=>x.bp!=null).sort((a,b)=>Math.abs(a.bp)-Math.abs(b.bp))[0];
-  const cards=[
-    {k:'Total tracked supply',v:fmtB(total),s:'top 8 assets',col:'var(--mint)'},
-    {k:'30d supply change',v:fmtPct(d30),s:'mint vs redemption',col:d30>=0?'var(--mint)':'var(--danger)'},
-    {k:'USDT 30d change',v:fmtPct(pctChange(circ(usdt),prev(usdt,'30d'))),s:fmtB(circ(usdt)-prev(usdt,'30d'))+' abs',col:'var(--amber)'},
-    {k:'USDC 30d change',v:fmtPct(pctChange(circ(usdc),prev(usdc,'30d'))),s:fmtB(circ(usdc)-prev(usdc,'30d'))+' abs',col:'var(--blue)'},
-    {k:'Fastest growing 24h',v:topG?.symbol?.toUpperCase()||'—',s:fmtPct(pctChange(circ(topG),prev(topG,'1d'))),col:'var(--mint)'},
-    {k:'Tightest peg',v:tightest?tightest.c.symbol?.toUpperCase():'—',s:tightest?`${tightest.bp>0?'+':''}${tightest.bp.toFixed(1)}bp`:'—',col:'var(--cyan)'},
+  const cards = [
+    { label: 'Total Tracked Supply',    value: fmtB(total),           sub: 'Live — DeFiLlama' },
+    { label: '30d Total Supply Change', value: fmtPct(totalDelta30),  sub: 'Minting vs redemption', color: totalDelta30 >= 0 ? 'var(--green)' : 'var(--red)' },
+    { label: 'USDT 30d Supply Change',  value: fmtPct(pctChange(getCirc(usdt), getPrev(usdt,'30d'))), sub: fmtB(getCirc(usdt) - getPrev(usdt,'30d')) + ' absolute', color: 'var(--amber)' },
+    { label: 'USDC 30d Supply Change',  value: fmtPct(pctChange(getCirc(usdc), getPrev(usdc,'30d'))), sub: fmtB(getCirc(usdc) - getPrev(usdc,'30d')) + ' absolute', color: 'var(--blue)' },
+    { label: 'Fastest Growing (24h)',   value: topG?.symbol?.toUpperCase() || '—', sub: fmtPct(pctChange(getCirc(topG), getPrev(topG,'1d'))), color: 'var(--green)' },
+    { label: 'Most Multi-chain',        value: topChains?.symbol?.toUpperCase() || '—', sub: (topChains?.chains?.length||0) + ' chains tracked', color: 'var(--purple)' },
   ];
-  $('metrics').innerHTML=cards.map(c=>`<div class="metric"><div class="k">${c.k}</div><div class="v" style="color:${c.col}">${c.v}</div><div class="s">${c.s}</div></div>`).join('');
+  $('mgl').innerHTML = cards.map(c =>
+    `<div class="mc"><div class="mcl">${c.label}</div><div class="mcv" style="color:${c.color||'var(--green)'}"> ${c.value}</div><div class="mcs">${c.sub}</div></div>`
+  ).join('');
 }
 
-/* ══════════════════════════════  DETAIL SHEET  ══════════════════════════════ */
-async function openSheet(sym){
-  const c=state.coins.find(x=>x.symbol?.toUpperCase()===sym); if(!c)return;
-  const col=color(sym),mc=circ(c),bp=devBp(c),p=priceOf(c),t=pegType(c.pegMechanism);
-  const total=state.coins.reduce((s,x)=>s+circ(x),0);
-  const d24=pctChange(mc,prev(c,'1d')),d7=pctChange(mc,prev(c,'7d')),d30=pctChange(mc,prev(c,'30d'));
-  const chains=(c.chains||[]).slice(0,16);
-  $('sheet-content').innerHTML=`
-    <div class="sh-head" style="color:${col}">
-      <span class="cd" style="background:${col}"></span>
-      <div><div class="sym">${sym}</div><div class="nm">${c.name}</div></div>
-      <span class="chip ${t}" style="margin-left:6px">${t==='fiat'?'Fiat-backed':t==='crypto'?'Crypto-backed':'Algorithmic'}</span>
-      <button class="close" onclick="closeSheet()" aria-label="Close">✕</button>
-    </div>
-    <div class="sh-grid">
-      <div class="sh-cell"><div class="k">Market cap</div><div class="v" style="color:var(--ink)">${fmtB(mc)}</div></div>
-      <div class="sh-cell"><div class="k">Dominance</div><div class="v" style="color:${col}">${(mc/total*100).toFixed(1)}%</div></div>
-      <div class="sh-cell"><div class="k">Peg price</div><div class="v" style="color:${p!=null&&Math.abs(bp)>25?'var(--amber)':'var(--ink)'}">${p!=null?'$'+p.toFixed(4):'—'} <small>${bp!=null?(bp>0?'+':'')+bp.toFixed(1)+'bp':''}</small></div></div>
-      <div class="sh-cell"><div class="k">Chains</div><div class="v" style="color:var(--ink)">${c.chains?.length||'—'}</div></div>
-      <div class="sh-cell"><div class="k">24h supply Δ</div><div class="v ${(d24||0)>=0?'pos':'neg'}">${fmtPct(d24)}</div></div>
-      <div class="sh-cell"><div class="k">7d supply Δ</div><div class="v ${(d7||0)>=0?'pos':'neg'}">${fmtPct(d7)}</div></div>
-    </div>
-    <div class="sh-spark"><div class="k"><span>Circulating supply</span><span id="sp-range" style="color:var(--muted)">loading…</span></div><div id="sp-holder"><div class="sk" style="height:64px"></div></div></div>
-    <div class="sh-chains"><div class="k">Deployed on ${c.chains?.length||0} chains</div><div class="list">${chains.map(ch=>`<span class="cn">${ch}</span>`).join('')}${(c.chains?.length||0)>16?`<span class="cn">+${c.chains.length-16} more</span>`:''}</div></div>`;
-  $('scrim').classList.add('on'); $('sheet').classList.add('on'); document.body.style.overflow='hidden';
+// ── INIT ──────────────────────────────────────────────────────────────
+async function init() {
+  setInterval(() => { $('ts').textContent = new Date().toUTCString().replace(' GMT', ' UTC'); }, 1000);
+  setLoader(5, 'Fetching stablecoin data from DeFiLlama…');
 
-  // sparkline (on-demand history)
-  let h=state.coinHists[c.id];
-  if(!h){ h=await fetch(`${DL}/stablecoin/${c.id}`).then(r=>r.json()).catch(()=>null); if(h)state.coinHists[c.id]=h; }
-  const pts=(h?.tokens||[]).map(t=>t.circulating?.peggedUSD||0).filter(v=>v>0).slice(-140);
-  const holder=$('sp-holder'); if(!holder)return;
-  if(pts.length<2){ holder.innerHTML=`<div style="font-family:var(--mono);font-size:10px;color:var(--faint)">History unavailable.</div>`; $('sp-range')&&($('sp-range').textContent=''); return; }
-  const min=Math.min(...pts),max=Math.max(...pts),W=100,H=64,pad=4;
-  const path=pts.map((v,i)=>{const x=(i/(pts.length-1))*W;const y=H-pad-((v-min)/((max-min)||1))*(H-pad*2);return `${i?'L':'M'}${x.toFixed(2)},${y.toFixed(2)}`;}).join(' ');
-  const area=`${path} L${W},${H} L0,${H} Z`;
-  holder.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="spg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${area}" fill="url(#spg)"/><path d="${path}" fill="none" stroke="${col}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
-  $('sp-range')&&($('sp-range').textContent=`${fmtB(min)} → ${fmtB(max)}`);
-}
-function closeSheet(){ $('scrim').classList.remove('on'); $('sheet').classList.remove('on'); document.body.style.overflow=''; }
-$('scrim').onclick=closeSheet;
-document.addEventListener('keydown',e=>{ if(e.key==='Escape')closeSheet(); });
+  try {
+    // Fetch all stablecoins from DeFiLlama
+    const resp = await fetch(`${DL}/stablecoins?includePrices=true`);
+    if (!resp.ok) throw new Error('DeFiLlama HTTP ' + resp.status);
+    const json = await resp.json();
+    const allCoins = json.peggedAssets || [];
+    if (!allCoins.length) throw new Error('No data returned');
 
-/* ══════════════════════════════  ORCHESTRATION  ══════════════════════════════ */
-function setBar(p){ const b=$('topbar'); b.style.opacity='1'; b.style.width=p+'%'; if(p>=100)setTimeout(()=>{b.style.opacity='0';b.style.width='0';},400); }
-function stamp(){ const t=new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}); $('updated').textContent='Updated '+t; $('footer-updated').textContent='Fetched '+t; }
+    setLoader(30, 'Processing stablecoin data…');
+    const coins = filterCoins(allCoins);
 
-async function loadData({heavy=false}={}){
-  $('err').style.display='none';
-  const btn=$('refresh-btn'); btn.classList.add('spin');
-  setBar(12);
-  try{
-    const json=await fetch(`${DL}/stablecoins?includePrices=true`).then(r=>{if(!r.ok)throw new Error('DeFiLlama HTTP '+r.status);return r.json();});
-    const all=json.peggedAssets||[]; if(!all.length)throw new Error('No data returned');
-    setBar(45);
-    state.allCoins=all; state.coins=filterTop(all);
-    chartFonts();
+    buildHero(coins, allCoins);
+    buildTable(coins);
+    buildDonut(coins);
+    buildSupplyList(coins);
+    buildChangeChart(coins);
+    buildChainChart(coins);
+    buildMintBurn(coins);
+    buildMetrics(coins);
 
-    buildHero(state.coins,all);
-    buildPegInstrument(state.coins);
-    buildPegChip(state.coins);
-    buildMarkets();
-    buildDonut(state.coins);
-    buildSupplyFlow(state.coins);
-    buildChange(state.coins);
-    buildChain(state.coins);
-    buildMintBurn(state.coins);
-    buildMetrics(state.coins);
-    setBar(70);
+    setLoader(55, 'Loading historical market cap…');
+    await buildHistoricalChart(coins);
 
-    const now=Date.now();
-    if(heavy || now-state.lastHeavy > 5*60*1000){
-      await buildHist(state.coins);
-      setBar(88);
-      await buildPegChart();
-      state.lastHeavy=now;
-    }
-    setBar(100); stamp(); resetCountdown();
-  }catch(err){
-    console.error(err);
-    $('err').style.display='flex';
-    $('err-txt').textContent='Couldn’t reach the data feeds — '+err.message+'. Check your connection.';
-    setBar(100);
-  }finally{ setTimeout(()=>btn.classList.remove('spin'),600); }
+    setLoader(80, 'Loading peg stability chart…');
+    await buildPegChart();
+
+    setLoader(100, 'All data loaded!');
+    const t = nowStr();
+    $('tbu').textContent = 'Live · ' + t;
+    $('fup').textContent = 'Fetched: ' + t;
+
+    setTimeout(() => {
+      const ov = $('ov');
+      ov.classList.add('hidden');
+      setTimeout(() => ov.style.display = 'none', 500);
+    }, 300);
+
+  } catch (err) {
+    console.error('Fetch failed:', err);
+    $('err').style.display = 'block';
+    $('err').textContent = '⚠ ' + err.message + ' — check console and refresh.';
+    $('ov').classList.add('hidden');
+    setTimeout(() => $('ov').style.display = 'none', 500);
+  }
 }
 
-/* live clock */
-setInterval(()=>{ $('clock').textContent=new Date().toUTCString().replace(' GMT',' UTC'); },1000);
-
-/* auto-refresh w/ countdown ring */
-const CYCLE=60; let left=CYCLE; const RC=100.5;
-function resetCountdown(){ left=CYCLE; $('ring-prog').style.strokeDashoffset='0'; }
-setInterval(()=>{ if(document.hidden)return; left--; const off=RC*(1-left/CYCLE); $('ring-prog').style.strokeDashoffset=off.toFixed(1); if(left<=0){ resetCountdown(); loadData({heavy:false}); } },1000);
-$('refresh-btn').onclick=()=>{ resetCountdown(); loadData({heavy:true}); };
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden && Date.now()-state.lastHeavy>90000) loadData({heavy:false}); });
-
-/* search */
-let sT; $('mkt-search').oninput=e=>{ state.filter=e.target.value; clearTimeout(sT); sT=setTimeout(buildMarkets,120); };
-
-/* ── theme ── */
-function applyTheme(t){
-  document.documentElement.setAttribute('data-theme',t);
-  $('theme-color-meta').setAttribute('content', t==='light' ? '#EEF1F5' : '#0A0E13');
-  $('theme-icon').innerHTML = t==='light'
-    ? '<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/>'
-    : '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
-  if(localOK)try{localStorage.setItem('ss-theme',t);}catch(e){}
-  // rebuild charts so grid/label colors follow theme (uses cached data, no refetch)
-  if(state.coins.length){ chartFonts(); buildDonut(state.coins); buildChange(state.coins); buildChain(state.coins);
-    if(state.totalHist)buildHist(state.coins); if(charts.peg)buildPegChart(); }
-}
-$('theme-btn').onclick=()=>{ const cur=document.documentElement.getAttribute('data-theme'); applyTheme(cur==='light'?'dark':'light'); };
-(function initTheme(){ let t='dark'; if(localOK){try{t=localStorage.getItem('ss-theme')|| (matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');}catch(e){}}
-  else if(matchMedia('(prefers-color-scheme: light)').matches){t='light';} applyTheme(t); })();
-
-/* ── mobile bottom nav + scroll spy ── */
-const secs=['overview','markets','charts','flows'];
-$('tabbar').querySelectorAll('button').forEach(b=>b.onclick=()=>{ const el=$(b.dataset.target); const y=el.getBoundingClientRect().top+window.scrollY-(parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-h'))+14); window.scrollTo({top:y,behavior:'smooth'}); });
-const spy=new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting){ const id=e.target.id; $('tabbar').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.target===id)); }});},{rootMargin:'-45% 0px -50% 0px'});
-secs.forEach(s=>{const el=$(s); if(el)spy.observe(el);});
-
-/* ── PWA install ── */
-let deferredPrompt=null;
-window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredPrompt=e; $('install-btn').style.display='inline-flex'; });
-$('install-btn').onclick=async()=>{ if(!deferredPrompt)return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt=null; $('install-btn').style.display='none'; };
-window.addEventListener('appinstalled',()=>{ $('install-btn').style.display='none'; });
-if('serviceWorker' in navigator && location.protocol.startsWith('http')){ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
-
-/* go */
-loadData({heavy:true});
+init();
 </script>
 </body>
 </html>
